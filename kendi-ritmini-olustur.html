@@ -52,6 +52,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 #help h2{margin:0 0 6px;font-size:1.15rem;color:#000}#help .hx{float:right;background:#fff;color:#444;border:1px solid #bbb;padding:3px 10px}
 #help ol,#help ul{margin:6px 0 10px;padding-left:22px}#help li{margin:3px 0}#help b{color:#000}
 #help .ip{background:#fff4ea;border-left:3px solid var(--o);padding:6px 10px;margin:8px 0 0;border-radius:4px}
+#pbar{margin:12px 0;padding:10px 12px;background:#161616;border:1px solid #2a2a2a;border-radius:14px;align-items:center}#pbar #pl{font-size:1.15rem;padding:12px 30px}
 #grid{background:var(--p);border-radius:14px;padding:10px;overflow-x:auto}
 .mb{margin-bottom:12px}.mb b{color:var(--o);font-size:.85rem}
 .dx{margin-left:10px;background:none;border:1px solid #666;color:#aaa;border-radius:4px;font-size:.7rem;padding:1px 7px;cursor:pointer}.dx:hover{color:#fff;border-color:var(--o)}
@@ -76,9 +77,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 </section>
 <main class="wrap">
 <div class="bar" id="top">
-<button id="pl">▶ Çal</button>
-<label>Ölçü <select id="ts"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>5/8</option><option>6/8</option><option>7/8</option><option>9/8</option><option>12/8</option></select></label> <label>Tempo <input type="range" id="bpm" min="40" max="200" value="80"> <span id="bv">80</span></label>
-<label><input type="checkbox" id="mt"> Metronom</label>
+<label>Ölçü <select id="ts"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>5/8</option><option>6/8</option><option>7/8</option><option>9/8</option><option>12/8</option></select></label>
 <button id="lpc" hidden title="Döngüyü temizle">↻ Döngü: temizle</button><button id="cl">Temizle</button><button id="un" title="Geri al (Ctrl+Z)">↶ Geri al</button><button id="re" title="Yinele (Ctrl+Y)">↷</button>
 <span class="shw"><button id="psh">Paylaş</button><span id="pm" hidden><button id="pdl">PDF indir</button> <button id="pcp">Link kopyala</button></span></span><button id="pr">Yazdır</button><button id="mb" title="Sayım, swing ve sticking">Daha fazla ▾</button><button id="hlp" title="Kullanım kılavuzu">? Nasıl kullanılır</button>
 </div>
@@ -100,7 +99,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 <div class="ip">Bölmeyi nota yazmadan önce seç, sonradan değiştirirsen bazı notalar silinebilir. Yanlışlıkla olursa <b>Geri al</b>.</div>
 </div>
 <div class="bar" id="mp" hidden>
-<label><input type="checkbox" id="cn"> Sayım</label><label><input type="checkbox" id="sr"> Susları göster</label><label>Swing <input type="range" id="sw" min="0" max="100" value="0"></label>
+<label><input type="checkbox" id="cn"> Sayım</label><label><input type="checkbox" id="sr" checked> Susları göster</label><label>Swing <input type="range" id="sw" min="0" max="100" value="0"></label>
 <select id="stp"><option value="">Sticking kalıbı…</option><option value="RLRL">Single Stroke</option><option value="RRLL">Double Stroke</option><option value="RLRRLRLL">Paradidles</option></select>
 <button id="sk">Sticking</button>
 </div>
@@ -108,6 +107,11 @@ input[type=range]{accent-color:var(--o);width:140px}
 <input id="ttl" maxlength="60" placeholder="Başlık yaz (PDF’te ve yazdırmada görünür)">
 <div id="ptt"></div>
 <div id="sheet"></div>
+<div class="bar" id="pbar">
+<button id="pl">▶ Çal</button>
+<label>Tempo <input type="range" id="bpm" min="40" max="200" value="80"> <span id="bv">80</span></label>
+<label><input type="checkbox" id="mt"> Metronom</label> <select id="mts" title="Metronom bölmesi"><option value="1">4’lük</option><option value="2">8’lik</option><option value="4">16’lık</option><option value="3">8’lik 3’leme</option></select>
+</div>
 <div id="grid"></div>
 <div class="bar" id="divs" style="margin-top:10px"></div>
 </main>
@@ -172,12 +176,13 @@ let bp=0;addEventListener("beforeprint",()=>bp=1);
 $("pr").onclick=async()=>{const t=$("pr");t.disabled=true;let q=$("prt");if(!q){q=document.createElement("div");q.id="prt";document.body.appendChild(q)}q.innerHTML="";const pg=await mkpages();for(const c of pg){const im=new Image();im.src=c.toDataURL("image/jpeg",.92);q.appendChild(im);await new Promise(r=>im.complete?r():im.onload=r)}t.disabled=false;bp=0;try{window.print()}catch(e){}setTimeout(async()=>{if(bp)return;const f=await mkpdf(),u=URL.createObjectURL(f),w=window.open(u,"_blank");if(!w){const a=document.createElement("a");a.download=f.name;a.href=u;a.click()}$("pr").textContent="PDF hazırlandı";setTimeout(()=>$("pr").textContent="Yazdır",2500)},700)};
 function save(){const sn=JSON.stringify({TS,BD,M,S,ST,MX});if(sn!==cur){if(cur){US.push(cur);if(US.length>100)US.shift();RS=[]}cur=sn}ub();try{history.replaceState(null,"","#"+[BD.map(d=>BC[d]).join(""),M,$("bpm").value,S.map(r=>r.join("")).join(","),ST.map(v=>v||".").join(""),MX.map(o=>o&&(o.s||o.e||o.v||o.j||o.p||o.l)?[o.s?1:0,o.e||0,o.v||0,o.j||"-",o.p?1:0,o.l?1:0].join("."):"").join(";"),encodeURIComponent(TT),HR.map(v=>v?1:0).join(""),TS].join("|"))}catch(e){}}
 function load(){try{const p=location.hash.slice(1).split("|");const old=NS[p[0]];if(p.length<4||(!old&&!/^[a-l]+$/.test(p[0])))return;M=Math.min(MAXM,Math.max(1,+p[1]));if(p[8]&&TSS[p[8]]){setTS(p[8]);$("ts").value=p[8]}BD=old?Array(NB*M).fill(p[0]):[...p[0]].map(c=>BI[c]);$("bpm").value=+p[2];$("bv").textContent=p[2];fit();p[3].split(",").forEach((s,r)=>{if(S[r])S[r]=S[r].map((_,k)=>(+s[k]||0)%9)});if(p[4]){ST=[...p[4]].map(c=>c=="."?"":c);fit();if(ST.some(v=>v)){SK=1;$("sk").classList.add("on")}}if(p[5])p[5].split(";").forEach((z,m)=>{if(!z||m>=M)return;const a=z.split(".");MX[m]={s:+a[0]||0,e:+a[1]||0,v:+a[2]||0,j:a[3]&&a[3]!="-"?a[3]:"",p:+a[4]||0,l:+a[5]||0}});if(p[6]){TT=decodeURIComponent(p[6]);$("ttl").value=TT;$("ptt").textContent=TT}if(p[7])HR=[...p[7]].map(c=>c=="1")}catch(e){}}
-var SR=0;function draw(){
+var SR=1;
+function draw(){
 lw=$("sheet").clientWidth;
 $("sheet").className=M==1?"one":"two";
 PXM=[];const LY=lay(),g=$("grid");g.innerHTML="";$("sheet").innerHTML="";
 TI=R.map(()=>Array(LY.T).fill(-1));TN=R.map(()=>Array(LY.T).fill(-1));S.forEach((row,ri)=>{for(let k=0;k<row.length;k++)if(row[k]==7){let kk=k+1;while(kk<row.length&&!row[kk])kk++;if(kk<row.length){TN[ri][k]=kk;TI[ri][kk]=k}}});
-const anyTop=MX.some(o=>o&&(o.v||o.j||o.e>2)),anyAcc=S.some(r=>r.some(v=>v==2)),anyOH=(S[2]||[]).some(v=>v==4),OT=anyOH?(anyAcc?14:6):0,TOP=(anyTop?20:0)+(anyAcc?8:0)+OT;VH=112+TOP;
+const anyTop=MX.some(o=>o&&(o.v||o.j||o.e>2)),anyAcc=S.some(r=>r.some(v=>v==2)),anyOH=(S[2]||[]).some(v=>v==4),OT=(anyOH?(anyAcc?14:6):0),TOP=(anyTop?20:0)+(anyAcc?8:0)+OT;VH=112+TOP;
 for(let m=0;m<M;m++){
 const bd=[...Array(NB).keys()].map(x=>BD[m*NB+x]),qs=bd.map(d=>SPB[d]),cs=[0];qs.forEach(q=>cs.push(cs[cs.length-1]+q));const n=cs[NB],ofs=LY.mo[m],bst=new Set(cs.slice(1,NB)),wt=[...KD].map(c=>c=="d"?3:2),wc=[0];wt.forEach(w=>wc.push(wc[wc.length-1]+w));const tot=wc[NB];
 const b=document.createElement("div");b.className="mb";b.innerHTML="<b>Ölçü "+(m+1)+"</b>";
@@ -197,7 +202,7 @@ else if(mo.j=="coda"){const cx=(hasCl?x0-2:12),cy=ty-2;s+='<circle cx="'+cx+'" c
 else if(mo.j&&J[mo.j])s+=tt(xe-(mo.e>2?30:2),ty,"end",12,J[mo.j]);
 if(mo.e>2)s+=tt(xe-2,ty,"end",13,"x"+mo.e)}
 const h=STY.m.xh,GSZ={"4":1,"8":2,"16":4,"32":8,"t8":3,"t16":3,"u5":5,"u7":7,"u9":9,"c1":1,"c3":3,"c6":6},by=y0-30,xs=i=>bx[i],info={},hd=[],hf=NB==4&&KD=="qqqq",cdur=u=>u>=3?[0,1]:u>=2?[0,0]:u>=1.5?[1,1]:u>=1?[1,0]:u>=.75?[2,1]:[2,0];let tp=false,cp=false;
-const DC=(g,lc)=>(g==1||(g==2&&lc%2==0)||(g==3&&lc%2==0)||(g==4&&lc==0)||(g==6&&lc==0))?g:1,DU=(g,lc)=>((g&(g-1))==0&&lc%g==0)||(g==3&&lc%4==0)||(g==6&&lc%8==0)?g:1;const nbf=b=>tp?(b>.6?0:b>.3?1:2):(b>=1?0:b>=.5?1:b>=.25?2:3),isd=b=>!tp&&(Math.abs(b-.75)<.01||Math.abs(b-.375)<.01);
+const DC=(g,lc)=>(g==1||(g==2&&lc%2==0)||(g==3&&lc%2==0)||(g==4&&lc==0)||(g==6&&lc==0))?g:1,DU=(g,lc,q)=>(q==4&&lc==1&&(g==2||g==3))?g:((g&(g-1))==0&&lc%g==0)||(g==3&&lc%4==0)||(g==6&&lc%8==0)?g:1;const nbf=b=>tp?(b>.6?0:b>.3?1:2):(b>=1?0:b>=.5?1:b>=.25?2:3),isd=b=>!tp&&(Math.abs(b-.75)<.01||Math.abs(b-.375)<.01);
 const beam=(a,c,y)=>'<path d="M'+a+" "+y+"H"+c+'" stroke-width="4.4"/>';
 const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="1.8" fill="#000" stroke="none"/>';
 const rs=(x,y,z)=>{if(!SR)return"";
@@ -220,8 +225,8 @@ if(ys.length)hd[i]=ys;
 const E=[...Array(NB).keys()].map(b=>{for(let i=cs[b];i<cs[b+1];i++)if(hd[i])return 0;return 1});
 for(let bi=0;bi<NB;bi++){const bs=cs[bi],q=qs[bi],dv=bd[bi];tp=dv[0]=="t"||dv[0]=="u";cp=dv[0]=="c";const O=[];for(let i=bs;i<bs+q;i++)if(hd[i])O.push(i);
 if(O.length){}else if(!O.length&&!(hf&&E[0]&&E[1]&&bi<2)&&!(hf&&E[2]&&E[3]&&bi>=2)){s+=rs(xs(bs),y0+16,0);if(cp&&SR)s+=dot(xs(bs)+8,y0+14)}
-O.forEach((i,j)=>{const nx=j<O.length-1?O[j+1]:bs+q,g=nx-i,lc=i-bs;info[i]=cp?(dv=="c6"?(a=>({nb:[0,2,1,1,0,2,0][a],dt:a==3||a==6}))(DC(g,lc)):{nb:dv=="c3"?1:0,dt:dv=="c1"}):tp?{nb:dv[0]=="u"?(q>8?3:2):nbf(1/q),dt:false}:(a=>({nb:nbf(a/q),dt:a==3||a==6}))(DU(g,lc))});
-if(!tp&&O.length){const cv=Array(q).fill(0);O.forEach((i,j)=>{const nx=j<O.length-1?O[j+1]:bs+q,g=nx-i,lc=i-bs,a=cp?(dv=="c6"?DC(g,lc):1):DU(g,lc);for(let z=0;z<a;z++)cv[lc+z]=1});
+O.forEach((i,j)=>{const nx=j<O.length-1?O[j+1]:bs+q,g=nx-i,lc=i-bs;info[i]=cp?(dv=="c6"?(a=>({nb:[0,2,1,1,0,2,0][a],dt:a==3||a==6}))(DC(g,lc)):{nb:dv=="c3"?1:0,dt:dv=="c1"}):tp?{nb:dv[0]=="u"?(q>8?3:2):nbf(1/q),dt:false}:(a=>({nb:nbf(a/q),dt:a==3||a==6}))(DU(g,lc,q))});
+if(!tp&&O.length){const cv=Array(q).fill(0);O.forEach((i,j)=>{const nx=j<O.length-1?O[j+1]:bs+q,g=nx-i,lc=i-bs,a=cp?(dv=="c6"?DC(g,lc):1):DU(g,lc,q);for(let z=0;z<a;z++)cv[lc+z]=1});
 if(cp){if(dv=="c3"){for(let z=0;z<3;z++)if(!cv[z])s+=rs(xs(bs+z),y0+16,1)}else if(dv=="c6"){for(let p=0;p<3;p++){const e0=!cv[2*p],e1=!cv[2*p+1];if(e0&&e1)s+=rs(xs(bs+2*p),y0+16,1);else{if(e0)s+=rs(xs(bs+2*p),y0+16,2);if(e1)s+=rs(xs(bs+2*p+1),y0+16,2)}}}}
 else{let z=0;while(z<q){if(cv[z]){z++;continue}let sz=1;while(z%(sz*2)==0&&z+sz*2<=q&&!cv.slice(z,z+sz*2).some(x=>x))sz*=2;s+=rs(xs(bs+z),y0+16,nbf(sz/q));z+=sz}}}
 if(tp&&dv[0]=="t"&&O.length)for(let g0=bs;g0<bs+q;g0+=3){const em=[0,1,2].filter(d=>!hd[g0+d]);if(em.length==3&&dv=="t16")s+=rs(xs(g0),y0+16,1);else em.forEach(d=>s+=rs(xs(g0+d),y0+16,dv=="t16"?2:1))}if(dv[0]=="u"&&O.length)for(let d=0;d<q;d++)if(!hd[bs+d])s+=rs(xs(bs+d),y0+16,q>8?3:2);}
@@ -253,9 +258,10 @@ function ensureAc(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContex
 function loadS(){Object.keys(SMP).forEach(k=>{try{const b=atob(SMP[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer,x=>{const d=x.getChannelData(0);let o=0;while(o<d.length&&Math.abs(d[o])<.01)o++;BUF[k]={b:x,o:Math.max(0,o/x.sampleRate-.002)}},()=>{})}catch(e){}})}
 function ps(r,t,v){let k,g=GM,rt=1;
 if(r==2&&v==4)k="hoN";else if(r==1&&v==8){k="bnN";g*=1.3}else{const q=SKM[r];if(!q)return 0;k=q[v==2?1:0];if(v==3)g*=.5;if(r==7)g*=v==2?.95:.8}
+if(r==0)g*=.42;if(r==1)g*=v==8?.6:.55;
 const e=BUF[k];if(!e)return 0;
 if(OH&&((r==2&&v!=4)||r==8)){OH.gain.setTargetAtTime(0,t,.015);OH=null}
-const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=e.b;s.playbackRate.value=rt;gn.gain.value=g;s.connect(gn);gn.connect(OUT());s.start(t,e.o);
+const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=e.b;s.playbackRate.value=rt;gn.gain.value=g;s.connect(gn);gn.connect(OUT());s.start(t,e.o);if(r<2){gn.gain.setValueAtTime(g,t);gn.gain.setTargetAtTime(0,t+(r==0?1.2:.7),r==0?.6:.35)}
 if(r==2&&v==4)OH=gn;return 1}
 function snd(r,t,v,dur){v=v||1;
 if(v==6){for(let j=0,e=Math.min(dur||.2,2.5);j*.045<e;j++){GM=Math.max(.3,.75-j*.03);snd1(r,t+j*.045)}GM=1;return}
@@ -284,8 +290,9 @@ i++}
 const lq=q.filter(m=>(MX[m]||{}).l);return lq.length?lq:(q.length?q:[...Array(M).keys()])}
 function evs(){const bpm=+$("bpm").value,L=lay(),ev=[];seqOf().forEach(m0=>{const m=src(m0);let k=L.mo[m];for(let b=0;b<NB;b++){const d=BD[m*NB+b],sp=SPB[d];for(let j=0;j<sp;j++)ev.push({k:k++,d,j,sp,b,mi:m0,dur:bsec(KD[b])/sp})}});return ev}
 function tick(){const ev=evs(),L=ev.length;
-while(nt<ac.currentTime+.1){if(CI>0){const bi=NB-CI,f=bi==0?2000:1400;V(.04,.45,nt,tn(f,f,.04,nt));nt+=bsec(KD[bi]);CI--;continue}const p=st%L,e=ev[p],i=e.k,tt=nt+(e.j%2&&/^(8|16|32)$/.test(e.d)?e.dur*.333*$("sw").value/100:0);R.forEach((_,r)=>{const v=S[r][i];if(v&&!MU[r]&&!(TI[r]&&TI[r][i]>=0)){let g=1;while(e.j+g<e.sp&&!S[r][i+g])g++;snd(r,tt,v,g*e.dur)}});if($("mt").checked&&e.j==0){const f=p==0?2000:1400;V(.04,.45,nt,tn(f,f,.04,nt))}setTimeout(()=>pl&&hl(i,e),Math.max(0,(tt-ac.currentTime)*1000));nt+=e.dur;st++}
+while(nt<ac.currentTime+.1){if(CI>0){const bi=NB-CI,f=bi==0?2000:1400;V(.04,.45,nt,tn(f,f,.04,nt));nt+=bsec(KD[bi]);CI--;continue}const p=st%L,e=ev[p],i=e.k,tt=nt+(e.j%2&&/^(8|16|32)$/.test(e.d)?e.dur*.333*$("sw").value/100:0);R.forEach((_,r)=>{const v=S[r][i];if(v&&!MU[r]&&!(TI[r]&&TI[r][i]>=0)){let g=1;while(e.j+g<e.sp&&!S[r][i+g])g++;snd(r,tt,v,g*e.dur)}});if($("mt").checked&&e.j==0){const n0=+$("mts").value,dt=KD[e.b]=="d",n=dt?({1:1,2:3,4:6,3:3})[n0]:n0,bd=bsec(KD[e.b]);for(let c=0;c<n;c++){const ct=nt+c*bd/n,f=c?1000:(e.b==0?2000:1400);V(.035,c?.22:.45,ct,tn(f,f,.035,ct))}}setTimeout(()=>pl&&hl(i,e),Math.max(0,(tt-ac.currentTime)*1000));nt+=e.dur;st++}
 tm=setTimeout(tick,25)}
+$("mts").onchange=()=>{$("mt").checked=true};
 $("pl").onclick=()=>{if(pl){pl=0;clearTimeout(tm);$("pl").textContent="▶ Çal";$("pl").classList.remove("on");hl(-1);return}
 ensureAc();ac.resume();pl=1;st=0;CI=$("cn").checked?NB:0;nt=ac.currentTime+.05;$("pl").textContent="■ Dur";$("pl").classList.add("on");tick()};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(draw,150)});
@@ -317,5 +324,5 @@ $("sr").onchange=e=>{SR=e.target.checked?1:0;draw()};mb.onclick=()=>{mp.hidden=!
 addEventListener("load",s);addEventListener("resize",s);setTimeout(s,800);
 if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);})();
 </script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a36d34468b8c46bb8fb1ec5e9307a062"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a36d34468b8c46bb8fb1ec5e9307a062", "spa": false}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

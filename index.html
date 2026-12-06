@@ -198,6 +198,6 @@ addEventListener("load",s);addEventListener("resize",s);setTimeout(s,800);
 if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);})();
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||window.self===window.top)return;var t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();try{parent.postMessage({davulhocamScroll:t.getBoundingClientRect().top+window.scrollY},"*")}catch(x){}});
 </script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a36d34468b8c46bb8fb1ec5e9307a062"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a36d34468b8c46bb8fb1ec5e9307a062", "spa": false}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
