@@ -82,7 +82,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 .side details{border-bottom:1px solid #2a2a2a}.side details:last-child{border-bottom:0}
 .side summary{padding:10px 12px;cursor:pointer;font-weight:600;font-size:.85rem;list-style:none;display:flex;justify-content:space-between}
 .side summary::-webkit-details-marker{display:none}.side summary::after{content:"▾";color:#888}.side details[open] summary::after{content:"▴"}
-.side .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.side .in #ttl{margin:0;max-width:100%}.side input[type=range]{width:100%}
+.side .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.side input[type=range]{width:100%}
 #prt{display:none}@media print{.hd,.hero,.ft{display:none!important}@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#prt){display:none!important}#prt{display:block!important}#prt img{display:block;width:210mm;height:296mm}#prt img:not(:last-child){break-after:page;page-break-after:always}}
 </style></head><body>
 <header class="hd"><div class="in">
@@ -118,6 +118,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 </div>
 <div id="mp" hidden></div>
 <div class="bar" id="tools"></div>
+<input id="ttl" maxlength="60" placeholder="Başlık yaz (PDF’te ve yazdırmada görünür)">
 <div id="ptt"></div>
 <div id="sheet"></div>
 <div class="bar" id="pbar">
@@ -131,7 +132,6 @@ input[type=range]{accent-color:var(--o);width:140px}
 <div class="exp"><button id="pdl" class="pri">PDF İndir</button><button id="pcp">Link Kopyala</button><button id="pr">Yazdır</button></div>
 </div>
 <aside class="side"><h3>Gelişmiş</h3>
-<details><summary>Başlık</summary><div class="in"><input id="ttl" maxlength="60" placeholder="Başlık yaz (PDF’te ve yazdırmada görünür)"></div></details>
 <details><summary>Sayım ve swing</summary><div class="in"><label><input type="checkbox" id="cn"> Sayım</label><label><input type="checkbox" id="sr" checked> Susları göster</label><label>Swing <input type="range" id="sw" min="0" max="100" value="0"></label></div></details>
 <details><summary>Sticking</summary><div class="in"><select id="stp"><option value="">Sticking kalıbı…</option><option value="RLRL">Single Stroke</option><option value="RRLL">Double Stroke</option><option value="RLRRLRLL">Paradidles</option></select>
 <button id="sk">Sticking</button></div></details>
