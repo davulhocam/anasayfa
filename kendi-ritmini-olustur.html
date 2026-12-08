@@ -72,8 +72,8 @@ input[type=range]{accent-color:var(--o);width:140px}
 .sw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--l);border-radius:999px;padding:7px 12px;color:#ddd;font-size:.85rem;cursor:pointer;white-space:nowrap}
 .sw input{accent-color:var(--o);margin:0}.sw.on,.sw:has(input:checked){border-color:var(--o);color:#fff}
 #lpb{background:none}#lpb.on{color:#fff;border-color:var(--o)}#lpb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:7px}#lpb.on::before{background:var(--o)}
-#pbar{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto}#pbar .tp{display:inline-flex;align-items:center;gap:6px}#pbar input[type=range]{width:100px}
-@media(max-width:600px){#pbar{flex-wrap:wrap;white-space:normal}#pbar #pl{flex:1 1 100%;min-height:50px}#pbar .tp{flex:1 1 100%}#pbar input[type=range]{flex:1}}
+#pbar{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto}#pbar .tp{display:inline-flex;align-items:center;gap:6px}#tap{min-width:64px;min-height:40px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}#tap.hit{background:#ff7a00;color:#0c0c0c;border-color:#ff7a00}#pbar input[type=range]{width:100px}
+@media(max-width:600px){#pbar{flex-wrap:wrap;white-space:normal}#pbar #pl{flex:1 1 100%;min-height:50px}#pbar .tp{flex:1 1 calc(100% - 90px)}#tap{min-height:46px;min-width:76px}#pbar input[type=range]{flex:1}}
 .gf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.gf button{background:none;border:1px dashed #555;color:#bbb;font-size:.82rem}.gf .push{margin-left:auto;display:flex;gap:6px}
 #sbB.on{border-style:solid;border-color:var(--o);color:var(--o)}
 .exp{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.exp .pri{background:var(--o);color:#000;border-color:var(--o);font-weight:bold}
@@ -125,7 +125,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 <div class="bar" id="pbar">
 <button id="pl">▶ Çal</button>
 <span class="ptm" title="Çalışma süresi: sadece ritim çalarken sayar"><span aria-hidden="true">⏱</span><b id="ptv">00:00</b><button id="ptr" type="button" title="Süreyi sıfırla" aria-label="Çalışma süresini sıfırla">↺</button></span>
-<label class="tp">Tempo <input type="range" id="bpm" min="40" max="200" value="80"> <span id="bv">80</span></label>
+<label class="tp">Tempo <input type="range" id="bpm" min="40" max="200" value="80"> <span id="bv">80</span></label><button id="tap" type="button" title="Şarkıyla birlikte birkaç kez basın, tempo otomatik ayarlanır (klavyede T)">Tap</button>
 <label class="sw"><input type="checkbox" id="mt"> Metronom</label><select id="mts" title="Metronom bölmesi"><option value="1">4’lük</option><option value="2">8’lik</option><option value="4">16’lık</option><option value="3">3’leme</option><option value="6">6’lama</option></select>
 <button class="sw on" id="lpb" aria-pressed="true">Döngü</button><button id="lpc" hidden title="Döngüye eklenen ölçüleri temizle">↻ Ölçü döngüsünü temizle</button>
 </div>
@@ -331,6 +331,9 @@ $("ttl").oninput=e=>{TT=e.target.value;$("ptt").textContent=TT;save()};
 const pc=(ri,k,el,v)=>{S[ri][k]=v;el.classList.toggle("on",!!v);el.textContent={2:">",3:"g",4:"o",5:"f",6:"r",7:"~",8:"b"}[v]||""};
 addEventListener("pointerup",()=>{if(DR){DR=null;draw()}setTimeout(()=>SKP=0,0)});
 addEventListener("keydown",e=>{const g=e.target,ed=g&&(g.tagName=="SELECT"||g.tagName=="TEXTAREA"||(g.tagName=="INPUT"&&g.type!="checkbox"&&g.type!="range")),k=(e.key||"").toLowerCase();if(ed)return;if((e.ctrlKey||e.metaKey)&&k=="z"){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&k=="y"){e.preventDefault();redo()}else if(e.key==" "){e.preventDefault();$("pl").click()}});
+(()=>{let TPS=[];const b=$("tap");const tap=()=>{const n=performance.now();if(TPS.length&&n-TPS[TPS.length-1]>2000)TPS=[];TPS.push(n);if(TPS.length>8)TPS.shift();b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),90);if(TPS.length>=2){const d=(TPS[TPS.length-1]-TPS[0])/(TPS.length-1),v=Math.round(Math.min(200,Math.max(40,60000/d))),r=$("bpm");r.value=v;r.dispatchEvent(new Event("input",{bubbles:true}))}};
+b.addEventListener("pointerdown",e=>{e.preventDefault();tap()});b.addEventListener("click",e=>{if(e.detail===0)tap()});
+addEventListener("keydown",e=>{const g=e.target;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||(e.key||"").toLowerCase()!="t")return;if(g&&(g.tagName=="SELECT"||g.tagName=="TEXTAREA"||(g.tagName=="INPUT"&&g.type!="checkbox"&&g.type!="range")))return;e.preventDefault();tap()})})();
 addEventListener("keyup",e=>{const g=e.target;if(e.key==" "&&!(g&&(g.tagName=="SELECT"||(g.tagName=="INPUT"&&g.type!="checkbox"&&g.type!="range"))))e.preventDefault()});
 (()=>{const b=$("tools"),l=document.createElement("label");l.textContent="Vuruş türü:";b.append(l);
 const sync=()=>{b.querySelectorAll("button[data-v]").forEach(z=>z.classList.toggle("on",z.dataset.v==String(TL)))};
