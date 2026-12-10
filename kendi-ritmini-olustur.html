@@ -108,7 +108,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 <li>En alttaki <b>Tüm vuruşlar</b> satırından bölmeyi seç (8’lik, 16’lık…).</li>
 <li>Kutucuklara tıkla, nota yazılsın. Tekrar tıklarsan silinir.</li>
 <li><b>▶ Çal</b> ile dinle, <b>Tempo</b> ile hızı ayarla.</li>
-<li><b>Paylaş</b> ile PDF indir ya da linki kopyala.</li>
+<li><b>PDF İndir</b> ile kaydet. Sonra düzenlemek için <b>PDF’ten aç</b> ile aynı PDF’i geri yükle.</li>
 </ol>
 <ul>
 <li><b>Vuruş türü:</b> Accent, Ghost, Açık hi-hat, Flam, Ride bell. Önce türü seç, sonra kutuya tıkla.</li>
@@ -132,7 +132,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 </div>
 <div id="grid"></div>
 <div class="gf"><button id="allr"></button><button id="sbB" title="Her vuruşun bölmesini menüyle seç">Vuruş bölmesi</button><button id="cl">Temizle</button><span class="push"><button id="un" title="Geri al (Ctrl+Z)">↶ Geri al</button><button id="re" title="İleri al (Ctrl+Y)">İleri al ↷</button></span></div>
-<div class="exp"><button id="pdl" class="pri">PDF İndir</button><button id="pcp">Link Kopyala</button><button id="pr">Yazdır</button></div>
+<div class="exp"><button id="pdl" class="pri">PDF İndir</button><button id="pcp">Link Kopyala</button><button id="pr">Yazdır</button><button id="pop" title="Bu araçla indirdiğiniz bir PDF’i açıp düzenlemeye devam edin">PDF’ten aç</button><input type="file" id="pof" accept="application/pdf,.pdf" hidden></div><div id="pom" style="display:none;color:#ff7a00;font-size:.85rem;margin-top:8px"></div>
 </div>
 <aside class="side"><h3>Gelişmiş</h3>
 <details><summary>Sayım ve swing</summary><div class="in"><label><input type="checkbox" id="cn"> Sayım</label><label><input type="checkbox" id="sr" checked> Susları göster</label><label>Swing <input type="range" id="sw" min="0" max="100" value="0"></label></div></details>
@@ -182,7 +182,7 @@ const mkpdf=async()=>{const PW=595,PH=842,pages=await mkpages();
 const enc=new TextEncoder(),parts=[],off=[];let len=0;
 const add=d=>{const u=typeof d=="string"?enc.encode(d):d;parts.push(u);len+=u.length};
 const obj=(n,body,stm)=>{off[n]=len;add(n+" 0 obj\n"+body);if(stm){add("\nstream\n");add(stm);add("\nendstream")}add("\nendobj\n")};
-add("%PDF-1.4\n");const P=pages.length;
+add("%PDF-1.4\n");if(location.hash.length>1)add("%DAVULHOCAM:"+location.hash.slice(1)+"\n");const P=pages.length;
 obj(1,"<</Type/Catalog/Pages 2 0 R>>");
 obj(2,"<</Type/Pages/Count "+P+"/Kids["+pages.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"]>>");
 pages.forEach((c,i)=>{const j=Uint8Array.from(atob(c.toDataURL("image/jpeg",.95).split(",")[1]),q=>q.charCodeAt(0)),n=3+3*i,cs="q "+PW+" 0 0 "+PH+" 0 0 cm /Im Do Q";
@@ -192,7 +192,8 @@ obj(n+2,"<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/Col
 const xr=len,N=3+3*P;add("xref\n0 "+N+"\n0000000000 65535 f \n");
 for(let n=1;n<N;n++)add(String(off[n]).padStart(10,"0")+" 00000 n \n");
 add("trailer\n<</Size "+N+"/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF");
-return new File(parts,"davul-nota.pdf",{type:"application/pdf"})};
+return new File(parts,pfn(),{type:"application/pdf"})};
+const pfn=()=>{const t=(TT||"").replace(/[\\/:*?"<>|#%&{}$!'@+`=]/g," ").replace(/\s+/g," ").trim().slice(0,60);if(t)return t+".pdf";let n=1;try{n=(+localStorage.getItem("dh_pdfno")||0)+1;localStorage.setItem("dh_pdfno",n)}catch(e){n=new Date().toTimeString().slice(0,8).replace(/:/g,".")}return "Ritim "+n+".pdf"};
 $("hlp").onclick=()=>{const h=$("help");h.hidden=!h.hidden;$("hlp").classList.toggle("on",!h.hidden);if(!h.hidden)h.scrollIntoView({block:"nearest",behavior:"smooth"})};$("hlx").onclick=()=>{$("help").hidden=true;$("hlp").classList.remove("on")};
 $("psh").onclick=()=>{$("pm").hidden=!$("pm").hidden};
 $("pdl").onclick=async()=>{const f=await mkpdf(),a=document.createElement("a");a.download=f.name;a.href=URL.createObjectURL(f);a.click()};
@@ -266,7 +267,7 @@ for(let j=0;j<r.length-1;j++){const a1=xs(r[j])+SO,c1=xs(r[j+1])+SO;s+=beam(a1,c
 r.forEach((i,j)=>{for(let L=2;L<=info[i].nb;L++){const l=j>0&&info[r[j-1]].nb>=L,rt=j<r.length-1&&info[r[j+1]].nb>=L;if(!l&&!rt){const x=xs(i)+SO;s+='<path d="M'+x+" "+(by+1+(L-1)*6)+"h"+(j<r.length-1?7:-7)+'" stroke-width="4.4"/>'}}})});
 if(tp&&o.length>=1)s+='<text x="'+((xs(g)+xs(g+gs-1))/2+SO)+'" y="'+(o.some(i=>ax[i])?by-16:by-4)+'" font-size="14" font-weight="bold" font-style="italic" text-anchor="middle" fill="#000" stroke="none">'+(dv[0]=="u"?gs:3)+'</text>'}}
 if(mo.p&&m>0){const cx=((x0-16)+(hasRn?W:W-4))/2,cy=y0+16;s=s.slice(0,s0)+'<path d="M'+(cx-6.5)+" "+(cy+8)+"L"+(cx+6.5)+" "+(cy-8)+'" stroke-width="3.6"/><circle cx="'+(cx-9)+'" cy="'+(cy-5)+'" r="2" fill="#000" stroke="none"/><circle cx="'+(cx+9)+'" cy="'+(cy+5)+'" r="2" fill="#000" stroke="none"/>'}
-{const w=document.createElement("div");w.className="sm"+(mo.l?" lp":"");w.innerHTML=zs(s+"</svg>");if(!PO){w.style.width=pw+"px";if(per>1)w.dataset.c=1;const ph=document.createElement("div");ph.className="ph";ph.style.height=(VH*G)+"px";w.append(ph);const tl=document.createElement("div");tl.className="tl";{const se=document.createElement("select");se.title="Tekrar, kapı ve yön işaretleri";se.innerHTML=MXO;se.onchange=()=>{const v=se.value,o=MX[m];if(!v)return;if(v=="dup"){if(M>=MAXM)return;const L=lay(),o0=L.mo[m],n=L.mn[m];S.forEach(r=>r.splice(o0+n,0,...r.slice(o0,o0+n)));ST.splice(o0+n,0,...ST.slice(o0,o0+n));BD.splice(m*NB+NB,0,...BD.slice(m*NB,m*NB+NB));MX.splice(m+1,0,{p:o.p?1:0});M++;fit();draw();return}if(v=="rs")o.s=o.s?0:1;else if(v[0]=="e")o.e=o.e==+v.slice(1)?0:+v.slice(1);else if(v[0]=="v")o.v=o.v==+v.slice(1)?0:+v.slice(1);else if(v=="pct"){if(m>0)o.p=o.p?0:1}else if(v=="loop")o.l=o.l?0:1;else if(v=="clr")MX[m]={};else o.j=o.j==v?"":v;draw()};tl.append(se)}if(M<MAXM){const a=document.createElement("button");a.className="dx";a.textContent="+ sonrasına ölçü ekle";a.title="Bu ölçünün hemen arkasına boş ölçü ekler";a.onclick=()=>{const L=lay(),o=L.mo[m]+L.mn[m],pat=BD.slice(m*NB,m*NB+NB),nn=L.mn[m];S.forEach(r=>r.splice(o,0,...Array(nn).fill(0)));ST.splice(o,0,...Array(nn).fill(""));BD.splice(m*NB+NB,0,...pat);MX.splice(m+1,0,{});M++;fit();draw()};tl.append(a)}
+{const w=document.createElement("div");w.className="sm"+(mo.l?" lp":"");w.innerHTML=zs(s+"</svg>");if(!PO){w.style.width=pw+"px";if(per>1)w.dataset.c=1;const ph=document.createElement("div");ph.className="ph";ph.style.height=(VH*G)+"px";w.append(ph);const tl=document.createElement("div");tl.className="tl";{const se=document.createElement("select");se.title="Tekrar, kapı ve yön işaretleri";se.innerHTML=MXO;se.onchange=()=>{const v=se.value,o=MX[m];if(!v)return;if(v=="dup"){if(M>=MAXM)return;const L=lay(),o0=L.mo[m],n=L.mn[m];S.forEach(r=>r.splice(o0+n,0,...r.slice(o0,o0+n)));ST.splice(o0+n,0,...ST.slice(o0,o0+n));BD.splice(m*NB+NB,0,...BD.slice(m*NB,m*NB+NB));MX.splice(m+1,0,{p:o.p?1:0});M++;fit();draw();return}if(v=="rs")o.s=o.s?0:1;else if(v[0]=="e")o.e=o.e==+v.slice(1)?0:+v.slice(1);else if(v[0]=="v")o.v=o.v==+v.slice(1)?0:+v.slice(1);else if(v=="pct"){if(m>0)o.p=o.p?0:1}else if(v=="loop")o.l=o.l?0:1;else if(v=="clr")MX[m]={};else o.j=o.j==v?"":v;draw()};tl.append(se)}if(M<MAXM){const a=document.createElement("button");a.className="dx";a.textContent="+ öncesine ölçü ekle";a.title="Bu ölçünün hemen önüne boş ölçü ekler";a.onclick=()=>{const L=lay(),o=L.mo[m],pat=BD.slice(m*NB,m*NB+NB),nn=L.mn[m];S.forEach(r=>r.splice(o,0,...Array(nn).fill(0)));ST.splice(o,0,...Array(nn).fill(""));BD.splice(m*NB,0,...pat);MX.splice(m,0,{});M++;fit();draw()};tl.append(a)}if(M<MAXM){const a=document.createElement("button");a.className="dx";a.textContent="+ sonrasına ölçü ekle";a.title="Bu ölçünün hemen arkasına boş ölçü ekler";a.onclick=()=>{const L=lay(),o=L.mo[m]+L.mn[m],pat=BD.slice(m*NB,m*NB+NB),nn=L.mn[m];S.forEach(r=>r.splice(o,0,...Array(nn).fill(0)));ST.splice(o,0,...Array(nn).fill(""));BD.splice(m*NB+NB,0,...pat);MX.splice(m+1,0,{});M++;fit();draw()};tl.append(a)}
 if(M>1){const x=document.createElement("button");x.className="dx";x.textContent="✕ sil";x.title="Bu ölçüyü sil";x.onclick=()=>{const L=lay(),n=L.mn[m],o=L.mo[m];S.forEach(r=>r.splice(o,n));ST.splice(o,n);BD.splice(m*NB,NB);MX.splice(m,1);M--;fit();draw()};tl.append(x)}w.append(tl)}$("sheet").append(w)}}
 const ab=document.createElement("button");ab.textContent="+ Ölçü ekle";ab.onclick=()=>addM(1);g.append(ab);$("lpc").hidden=!MX.some(o=>o&&o.l);rsyn();save()}
 /* Stil */
@@ -329,6 +330,8 @@ const rst=s=>{const o=JSON.parse(s);setTS(o.TS||"4/4");$("ts").value=TS;BD=o.BD;
 const undo=()=>{if(!US.length)return;RS.push(cur);rst(US.pop())},redo=()=>{if(!RS.length)return;US.push(cur);rst(RS.pop())};
 $("lpc").onclick=()=>{MX.forEach(o=>o.l=0);draw()};$("ts").onchange=e=>{setTS(e.target.value);BD=[];S=R.map(()=>[]);ST=[];MX=MX.map(()=>({}));fit();mk();draw()};
 $("un").onclick=undo;$("re").onclick=redo;
+$("pop").onclick=()=>$("pof").click();$("pof").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=new TextDecoder("latin1").decode(await f.arrayBuffer()).match(/%DAVULHOCAM:([^\r\n]+)/);if(!m){const d=$("pom");d.textContent="Bu PDF açılamadı. Sadece bu araçla indirilen PDF’ler açılabilir (bu özellik eklendikten sonra indirilenler).";d.style.display="block";setTimeout(()=>d.style.display="none",6000);return}history.replaceState(null,"",location.pathname+location.search+"#"+m[1]);location.reload()};
+
 $("ttl").oninput=e=>{TT=e.target.value;$("ptt").textContent=TT;save()};
 const pc=(ri,k,el,v)=>{S[ri][k]=v;el.classList.toggle("on",!!v);el.textContent={2:">",3:"g",4:"o",5:"f",6:"r",7:"~",8:"b"}[v]||""};
 addEventListener("pointerup",()=>{if(DR){DR=null;draw()}setTimeout(()=>SKP=0,0)});
