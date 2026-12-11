@@ -1,0 +1,19 @@
+{
+  "name": "Kendi Ritmini Oluştur – Davul Hocam",
+  "short_name": "Davul Hocam",
+  "description": "Ücretsiz davul nota yazma aracı: ritminizi yazın, gerçek davul sesleriyle dinleyin, PDF olarak indirin.",
+  "id": "/kendi-ritmini-olustur.html",
+  "start_url": "/kendi-ritmini-olustur.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["music", "education"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
