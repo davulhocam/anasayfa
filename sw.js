@@ -1,5 +1,5 @@
 // Davul Hocam – çevrimdışı çalışma için service worker
-const CACHE = "dh-v2";
+const CACHE = "dh-v3";
 const CORE = [
   "/kendi-ritmini-olustur.html",
   "/",
