@@ -44,6 +44,11 @@ h2 small{font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:var(-
 .go:hover{background:var(--o);color:#000}
 .ek .it{border-left:4px solid var(--o)}
 .empty{color:var(--mu);margin:0}
+.gc .it{padding:12px 14px;background:none;border-style:dashed}
+.gc .t{font-size:15px;font-weight:500;color:#d4d4d4}
+.gc .dt{font-size:13px;color:var(--mu)}
+.gc .go{min-height:36px;font-size:14px;padding:0 13px}
+.ok2{flex:none;width:26px;height:26px;border-radius:50%;background:#1f3a2a;color:#5fd38d;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:1px}
 .tip{margin:10px 0 0;color:var(--mu);font-size:13px}
 .err{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:22px;margin-top:30px}
 .ft{border-top:1px solid #222;margin-top:48px}
@@ -103,6 +108,9 @@ let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 const saveDone=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
 const od=(P.o||[]).map((x,i)=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',id:'o'+i})).map(x=>({...x,k:x.k||guess(x.l)}));
 const ek=(P.e||[]).map((t,i)=>({t,id:'e'+i}));
+const gc=(P.h||[]).map(x=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',d:x[3]||''})).map(x=>({...x,k:x.k||guess(x.l)}));
+const kisa=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+AY[+m[2]-1]:''};
+function gItem(x){return `<li class="it"><span class="ok2" aria-hidden="true">✓</span><div class="bd">${x.k&&TYPES[x.k]?`<span class="ty">${TYPES[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${x.d?`<div class="dt">${esc(kisa(x.d))} tarihinde tamamlandı</div>`:''}${x.l?`<a class="go" href="${esc(x.l)}" target="_blank" rel="noopener">${esc(btnLabel(x.k,x.l))}</a>`:''}</div></li>`}
 function item(x){
   const ok=!!done[x.id];
   return `<li class="it${ok?' ok':''}"><button type="button" class="cb" data-id="${x.id}" aria-pressed="${ok}" aria-label="Çalıştım olarak işaretle">${ok?'✓':''}</button><div class="bd">${x.k&&TYPES[x.k]?`<span class="ty">${TYPES[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${x.l?`<a class="go" href="${esc(x.l)}" target="_blank" rel="noopener">${esc(btnLabel(x.k,x.l))}</a>`:''}</div></li>`;
@@ -114,7 +122,8 @@ function render(){
 ${P.m?`<div class="msg"><b>Hocandan not</b><p>${esc(P.m)}</p></div>`:''}
 <h2>Ödevlerin <small>${od.length?(left?left+' tane kaldı':'Hepsi tamam 🎉'):''}</small></h2>
 ${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretler sadece bu telefonda saklanır.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
-${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}`;
+${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}
+${gc.length?`<h2>Geçmiş çalışmaların <small>${gc.length} ödev tamamlandı</small></h2><ul class="list gc">${gc.map(gItem).join('')}</ul><p class="tip">Eski ödevlerine buradan dönüp tekrar çalışabilirsin.</p>`:''}`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;done[id]=!done[id];if(!done[id])delete done[id];saveDone();render()});
 document.title=(P.n?P.n+' – ':'')+'Çalışma listem | Davul Hocam';
