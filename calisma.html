@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Çalışma listem | Davul Hocam</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--o:#ff7a00;--bg:#0c0c0c;--p:#161616;--p2:#1e1e1e;--l:#2a2a2a;--mu:#a3a3a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f2f2f2;font:16px/1.55 Inter,Arial,sans-serif}
+a{color:var(--o)}
+.hd{border-bottom:1px solid #222}
+.in{max-width:760px;margin:0 auto;padding:0 20px}
+.hd .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.lg{display:flex;align-items:center;gap:10px;color:#d4d4d4;text-decoration:none;font-weight:300;letter-spacing:.3em;font-size:13px}
+.lg img{width:36px;height:36px;border-radius:9px;display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--o);color:#000;font-weight:700;font-size:14px;text-decoration:none}
+.hero{padding:34px 0 8px}
+.eb{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+h1{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:clamp(32px,7vw,48px);line-height:1.04;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--o)}
+.up{margin:10px 0 0;color:var(--mu);font-size:14px}
+.msg{margin:22px 0 0;background:var(--o);color:#0c0c0c;border-radius:16px;padding:16px 18px}
+.msg b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.msg p{margin:0;font-size:17px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+h2{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:22px;margin:34px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h2 small{font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:var(--mu)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.it{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.it.ok{opacity:.55}
+.it.ok .t{text-decoration:line-through}
+.cb{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #555;background:none;color:#000;font-weight:900;font-size:16px;padding:0;cursor:pointer;margin-top:1px}
+.it.ok .cb{background:var(--o);border-color:var(--o)}
+.bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ty{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#2a1a0c;color:#ffa54d}
+.t{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.go{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--o);color:var(--o);font-weight:700;font-size:15px;text-decoration:none;max-width:100%}
+.go:hover{background:var(--o);color:#000}
+.ek .it{border-left:4px solid var(--o)}
+.empty{color:var(--mu);margin:0}
+.tip{margin:10px 0 0;color:var(--mu);font-size:13px}
+.err{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:22px;margin-top:30px}
+.ft{border-top:1px solid #222;margin-top:48px}
+.ft .in{padding-top:22px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mu)}
+.ft a{color:#d4d4d4;text-decoration:none}
+.ft a:hover{color:var(--o)}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in">
+<a class="lg" href="https://www.davulhocam.com/"><img src="/icon-192.png" alt="" width="36" height="36">DAVULHOCAM</a>
+<a class="pill" href="https://ig.me/m/davulhocam" target="_blank" rel="noopener">Hocana yaz</a>
+</div></header>
+<main class="in" id="app"></main>
+<footer class="ft"><div class="in">
+<a href="https://www.davulhocam.com/kendi-ritmini-olustur.html">Kendi Ritmini Oluştur</a>
+<a href="https://www.davulhocam.com/">davulhocam.com</a>
+<a href="https://instagram.com/davulhocam" target="_blank" rel="noopener">@davulhocam</a>
+</div></footer>
+<script>
+(()=>{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+AY[+m[2]-1]+' '+m[1]:''};
+const TYPES={egz:'Egzersiz',sarki:'Şarkı',nota:'Nota',ritim:'Ritim',video:'Video'};
+function guess(l){
+  if(!l)return '';
+  if(/kendi-ritmini-olustur/.test(l))return 'ritim';
+  if(/youtube\.com|youtu\.be|vimeo\.com/.test(l))return 'video';
+  if(/spotify\.com|music\.apple\.com|deezer\.com/.test(l))return 'sarki';
+  if(/\.pdf(\?|#|$)|drive\.google\.com|docs\.google\.com|dropbox\.com/.test(l))return 'nota';
+  return '';
+}
+function btnLabel(k,l){
+  if(k==='ritim'||/kendi-ritmini-olustur/.test(l))return '▶ Ritmi aç ve dinle';
+  if(/spotify\.com/.test(l))return '♫ Spotify’da dinle';
+  if(/music\.apple\.com/.test(l))return '♫ Apple Music’te dinle';
+  if(/youtube\.com|youtu\.be/.test(l))return k==='sarki'?'♫ Şarkıyı YouTube’da aç':'▶ Videoyu izle';
+  if(k==='nota')return '📄 Notayı aç';
+  if(k==='sarki')return '♫ Şarkıyı aç';
+  if(k==='video')return '▶ Videoyu izle';
+  try{return '↗ '+new URL(l).hostname.replace(/^www\./,'')+' bağlantısını aç'}catch(e){return '↗ Bağlantıyı aç'}
+}
+function decode(h){
+  const s=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(s+'==='.slice((s.length+3)%4));
+  const b=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(b));
+}
+let P=null;
+try{const h=location.hash.slice(1);if(h)P=decode(h)}catch(e){P=null}
+if(!P||typeof P!=='object'){
+  app.innerHTML='<div class="err"><h1 style="font-size:28px">Liste <span>açılamadı.</span></h1><p class="tip" style="font-size:15px">Bu sayfa hocanın gönderdiği kişisel linkle açılır. Linkin tamamını kopyaladığından emin ol ya da hocandan yeni link iste.</p></div>';
+  return;
+}
+const key='dh_calisma_'+(P.n||'')+'_'+(P.d||'');
+let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const saveDone=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+const od=(P.o||[]).map((x,i)=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',id:'o'+i})).map(x=>({...x,k:x.k||guess(x.l)}));
+const ek=(P.e||[]).map((t,i)=>({t,id:'e'+i}));
+function item(x){
+  const ok=!!done[x.id];
+  return `<li class="it${ok?' ok':''}"><button type="button" class="cb" data-id="${x.id}" aria-pressed="${ok}" aria-label="Çalıştım olarak işaretle">${ok?'✓':''}</button><div class="bd">${x.k&&TYPES[x.k]?`<span class="ty">${TYPES[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${x.l?`<a class="go" href="${esc(x.l)}" target="_blank" rel="noopener">${esc(btnLabel(x.k,x.l))}</a>`:''}</div></li>`;
+}
+function render(){
+  const left=od.filter(x=>!done[x.id]).length;
+  app.innerHTML=`
+<section class="hero"><p class="eb">Çalışma listen</p><h1>Merhaba <span>${esc(P.n||'')}!</span></h1>${P.d?`<p class="up">Hocan bu listeyi ${esc(fd(P.d))} tarihinde güncelledi.</p>`:''}</section>
+${P.m?`<div class="msg"><b>Hocandan not</b><p>${esc(P.m)}</p></div>`:''}
+<h2>Ödevlerin <small>${od.length?(left?left+' tane kaldı':'Hepsi tamam 🎉'):''}</small></h2>
+${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretler sadece bu telefonda saklanır.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
+${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;done[id]=!done[id];if(!done[id])delete done[id];saveDone();render()});
+document.title=(P.n?P.n+' – ':'')+'Çalışma listem | Davul Hocam';
+render();
+})();
+</script>
+</body></html>
