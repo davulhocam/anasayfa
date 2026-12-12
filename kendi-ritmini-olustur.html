@@ -92,7 +92,7 @@ input[type=range]{accent-color:var(--o);width:140px}
 .side summary::-webkit-details-marker{display:none}.side summary::after{content:"▾";color:#888}.side details[open] summary::after{content:"▴"}
 .side .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.side input[type=range]{width:100%}
 #prt{display:none}@media print{.hd,.hero,.ft{display:none!important}@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#prt){display:none!important}#prt{display:block!important}#prt img{display:block;width:210mm;height:296mm}#prt img:not(:last-child){break-after:page;page-break-after:always}}
-</style><style>.ptm{display:inline-flex;align-items:center;gap:7px;color:var(--o);font-size:1.1rem;white-space:nowrap;padding:0 6px}#ptv{color:#fff;font-variant-numeric:tabular-nums;min-width:3.3em}#ptr{background:none;border:1px solid var(--l);color:#bbb;border-radius:999px;padding:3px 9px;font-size:.85rem;cursor:pointer}#ptr:hover{color:#fff;border-color:#777}#inst{margin-left:10px;border-color:var(--o);color:var(--o)}@media(hover:hover){#inst:hover{background:var(--o);color:#000}}
+</style><style>.ptm{display:inline-flex;align-items:center;gap:7px;color:var(--o);font-size:1.1rem;white-space:nowrap;padding:0 6px}#ptv{color:#fff;font-variant-numeric:tabular-nums;min-width:3.3em}#ptr{background:none;border:1px solid var(--l);color:#bbb;border-radius:999px;padding:3px 9px;font-size:.85rem;cursor:pointer}#ptr:hover{color:#fff;border-color:#777}#inst.instc{display:flex;align-items:center;gap:14px;margin-top:18px;width:100%;max-width:560px;text-align:left;background:#161616;border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;color:#fff;cursor:pointer;font:inherit;line-height:1.35}#inst.instc[hidden]{display:none}#inst img{width:52px;height:52px;border-radius:13px;flex:none;display:block}#inst .it{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}#inst .it b{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:18px;color:#fff}#inst .it small{font-size:14px;color:#bdbdbd}#inst .ig{flex:none;background:var(--o);color:#000;font-weight:800;font-size:15px;border-radius:999px;padding:9px 16px}@media(hover:hover){#inst:hover{background:#1f1a14}@media(max-width:520px){#inst.instc{flex-wrap:wrap}#inst .it{flex:1 1 calc(100% - 70px)}#inst .ig{flex:1 1 100%;text-align:center;padding:11px 16px}}}
 #itip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,380px);background:#fff;color:#1c1c1c;border-top:4px solid var(--o);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.5)}#itip b{color:#000}#itip button{float:right;background:none;border:0;color:#444;font-size:20px;padding:0 4px;line-height:1}
 </style>
 </head><body>
@@ -104,7 +104,8 @@ input[type=range]{accent-color:var(--o);width:140px}
 <p class="eb">Ücretsiz araç</p>
 <h1>Kendi ritmini <span>oluştur.</span></h1>
 <p class="ld">Kutucuklara tıklayın, ritminizi yazın. Gerçek davul sesleriyle dinleyin, PDF olarak indirin ya da linkini paylaşın. Üyelik gerekmez.</p>
-<div class="hrow"><button id="hlp" title="Kullanım kılavuzu">? Nasıl kullanılır</button><button id="inst" type="button" hidden>&#8595; Uygulamayı yükle</button></div>
+<div class="hrow"><button id="hlp" title="Kullanım kılavuzu">? Nasıl kullanılır</button></div>
+<button id="inst" class="instc" type="button" hidden><img src="icon-192.png" alt="" width="52" height="52"><span class="it"><b>Uygulama olarak yükleyin</b><small>Ana ekrandan tek dokunuşla açılır, internet olmadan da çalışır.</small></span><span class="ig">Yükle &#8595;</span></button>
 </section>
 <main class="wrap">
 <div class="lay"><div class="lm">
