@@ -71,6 +71,7 @@ h2 small{font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:var(-
 <script>
 (()=>{
 const app=document.getElementById('app');
+addEventListener('hashchange',()=>location.reload());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+AY[+m[2]-1]+' '+m[1]:''};
@@ -97,16 +98,27 @@ function decode(h){
   const s=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(s+'==='.slice((s.length+3)%4));
   const b=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(b));
 }
+const hata=(b,t)=>{app.innerHTML='<div class="err"><h1 style="font-size:28px">'+b+' <span>açılamadı.</span></h1><p class="tip" style="font-size:15px">'+t+'</p></div>'};
+const H=location.hash.slice(1).replace(/[^A-Za-z0-9_\-]/g,'');
+const KOD=/^[a-z0-9]{4,12}$/.test(H)?H:'';
 let P=null;
-try{const h=location.hash.slice(1);if(h)P=decode(h)}catch(e){P=null}
-if(!P||typeof P!=='object'){
-  app.innerHTML='<div class="err"><h1 style="font-size:28px">Liste <span>açılamadı.</span></h1><p class="tip" style="font-size:15px">Bu sayfa hocanın gönderdiği kişisel linkle açılır. Linkin tamamını kopyaladığından emin ol ya da hocandan yeni link iste.</p></div>';
-  return;
-}
-const key='dh_calisma_'+(P.n||'')+'_'+(P.d||'');
+async function yukle(){
+  if(KOD){
+    app.innerHTML='<p class="tip" style="margin-top:40px">Listen yükleniyor…</p>';
+    try{const r=await fetch('https://firestore.googleapis.com/v1/projects/davulhocam-74114/databases/(default)/documents/ogrenciler/'+KOD+'?key=AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90',{cache:'no-store'});
+      if(r.status===404||r.status===403){hata('Liste','Bu link geçersiz görünüyor. Linkin tamamını kopyaladığından emin ol ya da hocana yaz.');return false}
+      if(!r.ok)throw 0;const j=await r.json();P=JSON.parse(j.fields.p.stringValue);
+      try{localStorage.setItem('dh_c_son_'+KOD,JSON.stringify(P))}catch(e){}
+    }catch(e){try{P=JSON.parse(localStorage.getItem('dh_c_son_'+KOD)||'null')}catch(x){P=null}
+      if(!P){hata('Liste','İnternet bağlantını kontrol edip sayfayı yenile.');return false}}
+  }else{try{if(H)P=decode(H)}catch(e){P=null}}
+  if(!P||typeof P!=='object'){hata('Liste','Bu sayfa hocanın gönderdiği kişisel linkle açılır. Linkin tamamını kopyaladığından emin ol ya da hocandan yeni link iste.');return false}
+  return true}
+yukle().then(ok=>{if(!ok)return;
+const key=KOD?'dh_c_'+KOD:'dh_calisma_'+(P.n||'')+'_'+(P.d||'');
 let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 const saveDone=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
-const od=(P.o||[]).map((x,i)=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',id:'o'+i})).map(x=>({...x,k:x.k||guess(x.l)}));
+const od=(P.o||[]).map((x,i)=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',id:x[3]?'i'+x[3]:'o'+i})).map(x=>({...x,k:x.k||guess(x.l)}));
 const ek=(P.e||[]).map((t,i)=>({t,id:'e'+i}));
 const gc=(P.h||[]).map(x=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',d:x[3]||''})).map(x=>({...x,k:x.k||guess(x.l)}));
 const kisa=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+AY[+m[2]-1]:''};
@@ -121,13 +133,14 @@ function render(){
 <section class="hero"><p class="eb">Çalışma listen</p><h1>Merhaba <span>${esc(P.n||'')}!</span></h1>${P.d?`<p class="up">Hocan bu listeyi ${esc(fd(P.d))} tarihinde güncelledi.</p>`:''}</section>
 ${P.m?`<div class="msg"><b>Hocandan not</b><p>${esc(P.m)}</p></div>`:''}
 <h2>Ödevlerin <small>${od.length?(left?left+' tane kaldı':'Hepsi tamam 🎉'):''}</small></h2>
-${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretler sadece bu telefonda saklanır.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
+${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretler sadece bu cihazda saklanır.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
 ${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}
 ${gc.length?`<h2>Geçmiş çalışmaların <small>${gc.length} ödev tamamlandı</small></h2><ul class="list gc">${gc.map(gItem).join('')}</ul><p class="tip">Eski ödevlerine buradan dönüp tekrar çalışabilirsin.</p>`:''}`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;done[id]=!done[id];if(!done[id])delete done[id];saveDone();render()});
 document.title=(P.n?P.n+' – ':'')+'Çalışma listem | Davul Hocam';
 render();
+});
 })();
 </script>
 </body></html>
