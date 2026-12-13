@@ -53,6 +53,9 @@ h1,h2,h3{font-family:Archivo,sans-serif;font-weight:800;margin:0;line-height:1.1
 .it .nm{font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .it .nm span{flex:none;font-size:12px;font-weight:700;color:#000;background:var(--o);border-radius:99px;padding:1px 8px;align-self:center}
 .it .sb{font-size:13px;color:var(--mu)}
+.lh{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--o);margin:10px 2px 2px}.lh:first-child{margin-top:0}
+.it .sa{font-family:Archivo,sans-serif;font-weight:800;color:var(--o);margin-right:8px}
+.prow{display:flex;gap:8px;align-items:center}.prow select{flex:1 1 140px}.prow input{flex:0 1 130px}
 .arc{font-size:14px;color:var(--mu);background:none;border:0;text-align:left;padding:6px 2px}
 .sw{position:relative;border-radius:12px;overflow:hidden}
 .swdel{position:absolute;top:0;right:0;bottom:0;width:88px;border:0;background:#c0392b;color:#fff;font-weight:700;visibility:hidden}
@@ -172,6 +175,10 @@ const SITE='https://www.davulhocam.com/c#';
 const KA='23456789abcdefghjkmnpqrstuvwxyz';
 const yeniKod=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return [...a].map(n=>KA[n%KA.length]).join('')};
 let F=null,ISR={};
+const GUN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],GUNT=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const bugunG=()=>((new Date().getDay()+6)%7)+1;
+const prog=s=>(s.prog||[]).filter(x=>x&&x.g>=1&&x.g<=7).sort((a,b)=>a.g-b.g||(a.s||'').localeCompare(b.s||''));
+const progYaz=s=>prog(s).map(x=>GUN[x.g-1]+(x.s?' '+x.s:'')).join(', ');
 const ogrIsaret=(s,kind,x)=>{const m=ISR[s&&s.kod]||{};if(kind==='odev')return m['i'+x.i]||'';if(kind==='eksik'){const ac=(s.eksik||[]).filter(y=>!y.ok);const n=ac.indexOf(x);return m['j'+x.i]||(n>=0?m['e'+n]:'')||''}return ''};
 
 let db=null,S={},sel=null,showArc=false,q='',loaded=false;
@@ -188,8 +195,10 @@ function openCount(s){return (s.odev||[]).filter(x=>!x.ok).length+(s.eksik||[]).
 function renderList(){
   const all=Object.entries(S).map(([id,s])=>({id,s})).filter(x=>!q||x.s.ad.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a.s.ad.localeCompare(b.s.ad,'tr'));
   const act=all.filter(x=>x.s.aktif!==false),arc=all.filter(x=>x.s.aktif===false);
-  const item=({id,s})=>{const l=lastDers(s),c=openCount(s),k=(s.odev||[]).filter(x=>!x.ok&&ogrIsaret(s,'odev',x)).length+(s.eksik||[]).filter(x=>!x.ok&&ogrIsaret(s,'eksik',x)).length;return `<div class="sw"><button type="button" class="swdel" data-del="${esc(id)}" tabindex="-1">Sil</button><button type="button" class="it${id===sel?' on':''}" data-id="${esc(id)}"><span class="nm">${esc(s.ad)}${c?`<span title="Açık ödev ve eksik">${c}</span>`:''}</span><span class="sb">${esc([s.grup,s.yer].filter(Boolean).join(' · '))}${l?' · son ders '+esc(ago(l)):''}${k?`<b style="color:#5fd38d;font-weight:600"> · ✓ ${k} çalıştı</b>`:''}</span></button></div>`};
-  $('list').innerHTML=act.length?act.map(item).join(''):`<p class="mu" style="font-size:14px;margin:4px 2px">${loaded?(q?'Aramaya uyan öğrenci yok.':'Henüz öğrenci yok.'):'Yükleniyor…'}</p>`;
+  const item=({id,s},saat)=>{const l=lastDers(s),c=openCount(s),k=(s.odev||[]).filter(x=>!x.ok&&ogrIsaret(s,'odev',x)).length+(s.eksik||[]).filter(x=>!x.ok&&ogrIsaret(s,'eksik',x)).length;return `<div class="sw"><button type="button" class="swdel" data-del="${esc(id)}" tabindex="-1">Sil</button><button type="button" class="it${id===sel?' on':''}" data-id="${esc(id)}"><span class="nm"><i style="font-style:normal">${saat?`<b class="sa">${esc(saat)}</b>`:''}${esc(s.ad)}</i>${c?`<span title="Açık ödev ve eksik">${c}</span>`:''}</span><span class="sb">${esc([saat?'':progYaz(s),s.grup,s.yer].filter(Boolean).join(' · '))}${l?' · son ders '+esc(ago(l)):''}${k?`<b style="color:#5fd38d;font-weight:600"> · ✓ ${k} çalıştı</b>`:''}</span></button></div>`};
+  const g=bugunG(),bug=q?[]:act.map(x=>({...x,p:prog(x.s).find(y=>y.g===g)})).filter(x=>x.p).sort((a,b)=>(a.p.s||'99').localeCompare(b.p.s||'99'));
+  const bas=t=>`<div class="lh">${t}</div>`;
+  $('list').innerHTML=(bug.length?bas('Bugün · '+GUNT[g-1])+bug.map(x=>item(x,x.p.s||'—')).join('')+bas('Tüm öğrenciler'):'')+(act.length?act.map(x=>item(x)).join(''):`<p class="mu" style="font-size:14px;margin:4px 2px">${loaded?(q?'Aramaya uyan öğrenci yok.':'Henüz öğrenci yok.'):'Yükleniyor…'}</p>`);
   $('arcT').hidden=!arc.length;$('arcT').textContent=(showArc?'▾ ':'▸ ')+'Arşiv ('+arc.length+')';
   $('listA').hidden=!showArc||!arc.length;$('listA').innerHTML=arc.map(item).join('');
 }
@@ -211,7 +220,7 @@ function renderMain(){
   m.innerHTML=`
 <div class="hdr"><div style="flex:1 1 260px"><button type="button" class="btn sm back" data-act="back" style="margin-bottom:10px">← Öğrenciler</button>
 <input class="nmI" id="fAd" value="${esc(s.ad)}" aria-label="Öğrenci adı">
-<div class="meta">${[s.grup,s.yer,s.seviye].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}${s.bas?`<span class="chip">${esc(fd(s.bas))}'den beri</span>`:''}<span class="chip">${ds.length} ders</span></div></div></div>
+<div class="meta">${progYaz(s)?`<span class="chip" style="background:var(--od);color:#ffa54d">📅 ${esc(progYaz(s))}</span>`:''}${[s.grup,s.yer,s.seviye].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}${s.bas?`<span class="chip">${esc(fd(s.bas))}'den beri</span>`:''}<span class="chip">${ds.length} ders</span></div></div></div>
 <div class="grid">
 <section class="card send"><h3>Öğrencinin linki <small style="color:#3a2410">${open} açık madde</small></h3>
 <p class="note mu" style="margin:0">Bu link hep aynı kalır. Bir kez gönder; ödev ekledikçe öğrenci linki açınca güncel listesini görür. Özel notların ve ders defterin öğrenciye görünmez.</p>
@@ -234,6 +243,10 @@ ${itemsHtml(ek,'eksik')}
 ${ds.length?`<ul class="log">${ds.map(x=>`<li><div><div class="d">${esc(fd(x.d))}</div><div class="c">${esc(x.c)}</div>${x.n?`<div class="n">${esc(x.n)}</div>`:''}</div><button type="button" class="ic" data-act="del" data-k="ders" data-i="${esc(x.i)}" aria-label="Dersi sil" title="Sil">✕</button></li>`).join('')}</ul>`:''}
 </section>
 <section class="card"><h3>Aylık rapor <small>veliye PDF</small></h3><div id="rBody" style="display:flex;flex-direction:column;gap:12px"></div></section>
+<section class="card"><h3>Ders programı</h3>
+<div id="prog" style="display:flex;flex-direction:column;gap:8px">${(s.prog||[]).map((x,n)=>`<div class="prow"><select data-p="g" data-n="${n}" aria-label="Gün">${GUNT.map((d,i)=>`<option value="${i+1}"${+x.g===i+1?' selected':''}>${d}</option>`).join('')}</select><input type="time" data-p="s" data-n="${n}" value="${esc(x.s||'')}" aria-label="Saat"><button type="button" class="ic" data-act="pDel" data-n="${n}" aria-label="Sil" title="Sil">✕</button></div>`).join('')||'<p class="mu note" style="margin:0">Ders günü eklenmemiş. Eklersen öğrenci o gün listenin en üstünde “Bugün” altında çıkar.</p>'}</div>
+<div><button type="button" class="btn sm" data-act="pAdd">＋ Ders günü ekle</button></div>
+</section>
 <section class="card"><h3>Bilgiler</h3>
 <div class="f2">
 <label>Grup<select id="fGrup">${['','Çocuk','Genç','Yetişkin'].map(o=>`<option${o===(s.grup||'')?' selected':''} value="${o}">${o||'—'}</option>`).join('')}</select></label>
@@ -248,6 +261,7 @@ ${ds.length?`<ul class="log">${ds.map(x=>`<li><div><div class="d">${esc(fd(x.d))
 <div class="danger"><button type="button" class="btn sm" data-act="arc">${s.aktif===false?'Arşivden çıkar':'Arşive kaldır'}</button><button type="button" class="btn sm" data-act="rm" style="color:#ff6b5b;border-color:#5a2620">Öğrenciyi sil</button></div>`;
   const L=linkFor(s);$('prev').href=L;renderRapor();
   const bind=(id,f,late)=>{const el=$(id);el.addEventListener(late?'input':'change',()=>{const c=S[sel];if(!c)return;c[f]=el.value;late?saveLater(sel):save(sel);if(!late)renderList()})};
+  $('prog').addEventListener('change',e=>{const el=e.target.closest('[data-p]');const c=S[sel];if(!el||!c||!c.prog)return;const x=c.prog[+el.dataset.n];if(!x)return;x[el.dataset.p]=el.dataset.p==='g'?+el.value:el.value;save(sel);render()});
   bind('fGrup','grup');bind('fYer','yer');bind('fSev','seviye');bind('fBas','bas');bind('fVeli','veli');bind('fOz','ozel',1);bind('fMsg','mesaj',1);
   $('fAd').addEventListener('change',e=>{const c=S[sel];if(!c)return;const v=e.target.value.trim();if(!v){e.target.value=c.ad;return}c.ad=v;save(sel);renderList()});
   $('fAd').style.width=Math.max(6,s.ad.length+2)+'ch';
@@ -350,6 +364,8 @@ document.addEventListener('click',async e=>{
   if(a==='copy'){const L=linkFor(s);
     try{await navigator.clipboard.writeText(L);$('cpd').textContent='Kopyalandı ✓ Instagram’dan gönderebilirsin.'}catch(err){$('cpd').textContent='Kopyalanamadı; yukarıdaki linki basılı tutup kopyala.'}
     return}
+  if(a==='pAdd'){(s.prog=s.prog||[]).push({g:bugunG(),s:''});save(sel);render();return}
+  if(a==='pDel'){(s.prog||[]).splice(+b.dataset.n,1);save(sel);render();return}
   if(a==='arc'){s.aktif=s.aktif===false;save(sel);render();return}
   if(a==='rm'){rmStudent(sel);return}
 });
