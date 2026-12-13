@@ -117,9 +117,13 @@ async function yukle(){
 yukle().then(ok=>{if(!ok)return;
 const key=KOD?'dh_c_'+KOD:'dh_calisma_'+(P.n||'')+'_'+(P.d||'');
 let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
-const saveDone=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+const IURL='https://firestore.googleapis.com/v1/projects/davulhocam-74114/databases/(default)/documents/isaret/'+KOD+'?key=AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90';
+const bugun=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function gonder(){if(!KOD)return;const f={};Object.keys(done).forEach(k=>{if(/^[A-Za-z0-9]{1,40}$/.test(k))f[k]={stringValue:typeof done[k]==='string'?done[k]:bugun()}});
+  fetch(IURL,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{d:{mapValue:{fields:f}},g:{integerValue:String(Date.now())}}})}).catch(()=>{})}
+const saveDone=(sync)=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}if(sync)gonder()};
 const od=(P.o||[]).map((x,i)=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',id:x[3]?'i'+x[3]:'o'+i})).map(x=>({...x,k:x.k||guess(x.l)}));
-const ek=(P.e||[]).map((t,i)=>({t,id:'e'+i}));
+const ek=(P.e||[]).map((t,i)=>({t,id:P.ei&&P.ei[i]?'j'+P.ei[i]:'e'+i}));
 const gc=(P.h||[]).map(x=>({t:x[0],l:(x[1]&&/^https:\/\//.test(x[1]))?x[1]:'',k:x[2]||'',d:x[3]||''})).map(x=>({...x,k:x.k||guess(x.l)}));
 const kisa=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+AY[+m[2]-1]:''};
 function gItem(x){return `<li class="it"><span class="ok2" aria-hidden="true">✓</span><div class="bd">${x.k&&TYPES[x.k]?`<span class="ty">${TYPES[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${x.d?`<div class="dt">${esc(kisa(x.d))} tarihinde tamamlandı</div>`:''}${x.l?`<a class="go" href="${esc(x.l)}" target="_blank" rel="noopener">${esc(btnLabel(x.k,x.l))}</a>`:''}</div></li>`}
@@ -133,13 +137,19 @@ function render(){
 <section class="hero"><p class="eb">Çalışma listen</p><h1>Merhaba <span>${esc(P.n||'')}!</span></h1>${P.d?`<p class="up">Hocan bu listeyi ${esc(fd(P.d))} tarihinde güncelledi.</p>`:''}</section>
 ${P.m?`<div class="msg"><b>Hocandan not</b><p>${esc(P.m)}</p></div>`:''}
 <h2>Ödevlerin <small>${od.length?(left?left+' tane kaldı':'Hepsi tamam 🎉'):''}</small></h2>
-${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretler sadece bu cihazda saklanır.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
+${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretlerini hocan da görür.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
 ${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}
 ${gc.length?`<h2>Geçmiş çalışmaların <small>${gc.length} ödev tamamlandı</small></h2><ul class="list gc">${gc.map(gItem).join('')}</ul><p class="tip">Eski ödevlerine buradan dönüp tekrar çalışabilirsin.</p>`:''}`;
 }
-app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;done[id]=!done[id];if(!done[id])delete done[id];saveDone();render()});
+app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;if(done[id])delete done[id];else done[id]=bugun();saveDone(true);render()});
 document.title=(P.n?P.n+' – ':'')+'Çalışma listem | Davul Hocam';
 render();
+if(KOD){fetch(IURL,{cache:'no-store'}).then(r=>r.status===404?{}:r.ok?r.json():Promise.reject()).then(j=>{
+  const sv={};const fl=((j.fields||{}).d||{}).mapValue;Object.entries((fl&&fl.fields)||{}).forEach(([k,v])=>sv[k]=v.stringValue||bugun());
+  const sk='dh_c_sync_'+KOD;let ilk=false;try{ilk=!localStorage.getItem(sk)}catch(e){}
+  if(ilk){ek.forEach((x,i)=>{if(done['e'+i]&&x.id!=='e'+i){done[x.id]=done['e'+i];delete done['e'+i]}});Object.keys(done).forEach(k=>{if(!sv[k])sv[k]=typeof done[k]==='string'?done[k]:bugun()})}
+  const degisti=ilk&&Object.keys(sv).length!==Object.keys(((fl&&fl.fields)||{})).length;
+  done=sv;saveDone(degisti);try{localStorage.setItem(sk,'1')}catch(e){}render()}).catch(()=>{})}
 });
 })();
 </script>

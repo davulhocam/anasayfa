@@ -109,7 +109,7 @@ h1,h2,h3{font-family:Archivo,sans-serif;font-weight:800;margin:0;line-height:1.1
 .items li.ok .t{text-decoration:line-through;color:var(--mu)}
 .cb{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid #555;background:none;padding:0;color:#000;font-weight:900;margin-top:1px}
 .items li.ok .cb{background:var(--o);border-color:var(--o)}
-.items .bd{flex:1}.items .t{overflow-wrap:anywhere}.items a{font-size:13px;overflow-wrap:anywhere}
+.items .oi{font-size:13px;font-weight:600;color:#5fd38d;margin-top:2px}.items .bd{flex:1}.items .t{overflow-wrap:anywhere}.items a{font-size:13px;overflow-wrap:anywhere}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .log li{border-left:3px solid var(--o);padding:4px 0 4px 12px;display:flex;gap:8px;justify-content:space-between}
 .log .d{font-weight:700;font-size:14px}.log .c{white-space:pre-wrap;overflow-wrap:anywhere}.log .n{white-space:pre-wrap;color:var(--mu);font-size:14px;overflow-wrap:anywhere}
@@ -171,7 +171,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const SITE='https://www.davulhocam.com/c#';
 const KA='23456789abcdefghjkmnpqrstuvwxyz';
 const yeniKod=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return [...a].map(n=>KA[n%KA.length]).join('')};
-let F=null;
+let F=null,ISR={};
+const ogrIsaret=(s,kind,x)=>{const m=ISR[s&&s.kod]||{};if(kind==='odev')return m['i'+x.i]||'';if(kind==='eksik'){const ac=(s.eksik||[]).filter(y=>!y.ok);const n=ac.indexOf(x);return m['j'+x.i]||(n>=0?m['e'+n]:'')||''}return ''};
 
 let db=null,S={},sel=null,showArc=false,q='',loaded=false;
 const queues={},pend={},dirty={},timers={};
@@ -187,13 +188,13 @@ function openCount(s){return (s.odev||[]).filter(x=>!x.ok).length+(s.eksik||[]).
 function renderList(){
   const all=Object.entries(S).map(([id,s])=>({id,s})).filter(x=>!q||x.s.ad.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a.s.ad.localeCompare(b.s.ad,'tr'));
   const act=all.filter(x=>x.s.aktif!==false),arc=all.filter(x=>x.s.aktif===false);
-  const item=({id,s})=>{const l=lastDers(s),c=openCount(s);return `<div class="sw"><button type="button" class="swdel" data-del="${esc(id)}" tabindex="-1">Sil</button><button type="button" class="it${id===sel?' on':''}" data-id="${esc(id)}"><span class="nm">${esc(s.ad)}${c?`<span title="Açık ödev ve eksik">${c}</span>`:''}</span><span class="sb">${esc([s.grup,s.yer].filter(Boolean).join(' · '))}${l?' · son ders '+esc(ago(l)):''}</span></button></div>`};
+  const item=({id,s})=>{const l=lastDers(s),c=openCount(s),k=(s.odev||[]).filter(x=>!x.ok&&ogrIsaret(s,'odev',x)).length+(s.eksik||[]).filter(x=>!x.ok&&ogrIsaret(s,'eksik',x)).length;return `<div class="sw"><button type="button" class="swdel" data-del="${esc(id)}" tabindex="-1">Sil</button><button type="button" class="it${id===sel?' on':''}" data-id="${esc(id)}"><span class="nm">${esc(s.ad)}${c?`<span title="Açık ödev ve eksik">${c}</span>`:''}</span><span class="sb">${esc([s.grup,s.yer].filter(Boolean).join(' · '))}${l?' · son ders '+esc(ago(l)):''}${k?`<b style="color:#5fd38d;font-weight:600"> · ✓ ${k} çalıştı</b>`:''}</span></button></div>`};
   $('list').innerHTML=act.length?act.map(item).join(''):`<p class="mu" style="font-size:14px;margin:4px 2px">${loaded?(q?'Aramaya uyan öğrenci yok.':'Henüz öğrenci yok.'):'Yükleniyor…'}</p>`;
   $('arcT').hidden=!arc.length;$('arcT').textContent=(showArc?'▾ ':'▸ ')+'Arşiv ('+arc.length+')';
   $('listA').hidden=!showArc||!arc.length;$('listA').innerHTML=arc.map(item).join('');
 }
 function payload(s){
-  const p={v:2,n:(s.ad||'').trim().split(/\s+/)[0],d:today(),o:(s.odev||[]).filter(x=>!x.ok).map(x=>[x.t,x.l||'',x.k||'',x.i]),e:(s.eksik||[]).filter(x=>!x.ok).map(x=>x.t)};
+  const p={v:2,n:(s.ad||'').trim().split(/\s+/)[0],d:today(),o:(s.odev||[]).filter(x=>!x.ok).map(x=>[x.t,x.l||'',x.k||'',x.i]),e:(s.eksik||[]).filter(x=>!x.ok).map(x=>x.t),ei:(s.eksik||[]).filter(x=>!x.ok).map(x=>x.i)};
   if((s.mesaj||'').trim())p.m=s.mesaj.trim();
   const hz=(s.odev||[]).filter(x=>x.ok).sort((a,b)=>(b.okd||'').localeCompare(a.okd||'')).slice(0,15).map(x=>[x.t,x.l||'',x.k||'',x.okd||'']);if(hz.length)p.h=hz;
   return p}
@@ -201,7 +202,7 @@ function linkFor(s){return s.kod?SITE+s.kod:''}
 const TUR={egz:'Egzersiz',sarki:'Şarkı',nota:'Nota',ritim:'Ritim',video:'Video'};
 const turTahmin=l=>!l?'':/kendi-ritmini-olustur/.test(l)?'ritim':/youtube\.com|youtu\.be|vimeo\.com/.test(l)?'video':/spotify\.com|music\.apple\.com|deezer\.com/.test(l)?'sarki':/\.pdf(\?|#|$)|drive\.google\.com|docs\.google\.com|dropbox\.com/.test(l)?'nota':'';
 const linkAd=(k,l)=>/kendi-ritmini-olustur/.test(l)||k==='ritim'?'▶ Ritim':/spotify\.com/.test(l)?'♫ Spotify':/youtube\.com|youtu\.be/.test(l)?'▶ YouTube':k==='nota'?'📄 Nota':(()=>{try{return '↗ '+new URL(l).hostname.replace(/^www\./,'')}catch(e){return '↗ Link'}})();
-function itemsHtml(arr,kind){return arr.length?`<ul class="items">${arr.map(x=>`<li class="${x.ok?'ok':''}"><button type="button" class="cb" data-act="tog" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Tamamlandı" aria-pressed="${x.ok?'true':'false'}">${x.ok?'✓':''}</button><div class="bd">${x.k&&TUR[x.k]?`<span class="chip" style="font-size:12px;padding:1px 8px;background:var(--od);color:#ffa54d;display:inline-block;margin-bottom:3px">${TUR[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${x.l&&/^https:\/\//.test(x.l)?`<a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(linkAd(x.k,x.l))}</a>`:''}${kind==='odev'&&x.l&&x.l.startsWith('https://www.davulhocam.com/kendi-ritmini-olustur.html#')?` <button type="button" class="btn sm" data-act="rzed" data-i="${esc(x.i)}" style="min-height:30px;margin-left:6px">Düzenle</button>`:''}</div><button type="button" class="ic" data-act="del" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Sil" title="Sil">✕</button></li>`).join('')}</ul>`:`<p class="mu note" style="margin:0">Henüz yok.</p>`}
+function itemsHtml(arr,kind){return arr.length?`<ul class="items">${arr.map(x=>`<li class="${x.ok?'ok':''}"><button type="button" class="cb" data-act="tog" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Tamamlandı" aria-pressed="${x.ok?'true':'false'}">${x.ok?'✓':''}</button><div class="bd">${x.k&&TUR[x.k]?`<span class="chip" style="font-size:12px;padding:1px 8px;background:var(--od);color:#ffa54d;display:inline-block;margin-bottom:3px">${TUR[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${!x.ok&&ogrIsaret(S[sel],kind,x)?`<div class="oi">✓ Öğrenci çalıştım dedi · ${esc(fd(ogrIsaret(S[sel],kind,x)))}</div>`:''}${x.l&&/^https:\/\//.test(x.l)?`<a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(linkAd(x.k,x.l))}</a>`:''}${kind==='odev'&&x.l&&x.l.startsWith('https://www.davulhocam.com/kendi-ritmini-olustur.html#')?` <button type="button" class="btn sm" data-act="rzed" data-i="${esc(x.i)}" style="min-height:30px;margin-left:6px">Düzenle</button>`:''}</div><button type="button" class="ic" data-act="del" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Sil" title="Sil">✕</button></li>`).join('')}</ul>`:`<p class="mu note" style="margin:0">Henüz yok.</p>`}
 function renderMain(){
   const m=$('main');$('wrap').classList.toggle('det',!!sel);
   if(!sel||!S[sel]){m.innerHTML=`<div class="empty"><h2>${Object.keys(S).length?'Bir öğrenci seç':'Defterin hazır'}</h2><p class="mu">${Object.keys(S).length?'Soldaki listeden bir öğrenci seç ya da yeni öğrenci ekle.':'İlk öğrencini ekle. Ödevlerini, eksiklerini ve ders notlarını burada tutarsın; öğrenciye de sadece kendi listesini gösteren bir link gönderirsin.'}</p>${Object.keys(S).length?'':'<button class="btn pri" type="button" data-act="new">＋ Öğrenci ekle</button>'}</div>`;return}
@@ -393,17 +394,19 @@ render();
     gMsg.textContent=e&&/popup-closed|cancelled-popup/.test(e.code||'')?'Giriş penceresi kapandı, tekrar dene.':'Giriş yapılamadı, tekrar dene.'}};
   const cik=()=>A.signOut(auth);gOut.onclick=cik;$('out').onclick=cik;
   try{await A.getRedirectResult(auth)}catch(e){}
-  let unsub=null;
+  let unsub=null,unsub2=null;
   A.onAuthStateChanged(auth,u=>{
-    if(unsub){unsub();unsub=null}
+    if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}
     if(!u){S={};sel=null;loaded=false;render();gate.hidden=false;gIn.hidden=false;gOut.hidden=true;gMsg.textContent='Defter sadece senin hesabınla açılır.';return}
     if((u.email||'').toLowerCase()!==HOCA){gate.hidden=false;gIn.hidden=true;gOut.hidden=false;gMsg.textContent=u.email+' hesabının bu deftere erişimi yok.';return}
     gate.hidden=true;status('Yükleniyor…');
+    unsub2=FS.onSnapshot(FS.collection(db,'isaret'),snap=>{ISR={};snap.docs.forEach(d=>ISR[d.id]=(d.data()||{}).d||{});
+      const editing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&document.activeElement.closest('#main');if(!editing)render();else renderList()},()=>{});
     unsub=FS.onSnapshot(FS.collection(db,'defter'),{includeMetadataChanges:true},snap=>{
       const editing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&document.activeElement.closest('#main');
       snap.docs.forEach(d=>{if(!busy(d.id))S[d.id]=JSON.parse(JSON.stringify(d.data()))});
       Object.keys(S).forEach(id=>{if(!snap.docs.find(d=>d.id===id)&&!busy(id))delete S[id]});
-      if(!snap.metadata.fromCache&&!loaded){loaded=true;status(Object.keys(S).length+' öğrenci');Object.keys(S).forEach(id=>{if(!S[id].kod)save(id)});aktar()}
+      if(!snap.metadata.fromCache&&!loaded){loaded=true;status(Object.keys(S).length+' öğrenci');Object.keys(S).forEach(id=>{if(!S[id].kod||S[id].pv!==3){S[id].pv=3;save(id)}});aktar()}
       else if(snap.metadata.fromCache&&!loaded)status('Çevrimdışı · '+Object.keys(S).length+' öğrenci');
       if(editing)renderList();else render();
     },err=>status('Kayıtlara ulaşılamadı'));
