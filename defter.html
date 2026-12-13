@@ -380,7 +380,7 @@ $('q').oninput=e=>{q=e.target.value.trim().toLocaleLowerCase('tr');renderList()}
 $('arcT').onclick=()=>{showArc=!showArc;renderList()};
 render();
 (async()=>{
-  const HOCA='ozerilker88@gmail.com',V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+  const HOCALAR=['ozerilker88@gmail.com','davulhocam@gmail.com'],V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
   const cfg={apiKey:"AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90",authDomain:"davulhocam-74114.firebaseapp.com",projectId:"davulhocam-74114",storageBucket:"davulhocam-74114.firebasestorage.app",messagingSenderId:"719265056472",appId:"1:719265056472:web:d04986c7094b334c0239ad"};
   const gate=$('gate'),gMsg=$('gMsg'),gIn=$('gIn'),gOut=$('gOut');
   let A,FS,app,auth;
@@ -388,7 +388,7 @@ render();
   catch(e){gMsg.textContent='Bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.';return}
   F=FS;auth=A.getAuth(app);
   try{db=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})})}catch(e){db=FS.getFirestore(app)}
-  const prov=new A.GoogleAuthProvider();prov.setCustomParameters({login_hint:HOCA,prompt:'select_account'});
+  const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
   gIn.onclick=async()=>{gMsg.textContent='Giriş yapılıyor…';try{await A.signInWithPopup(auth,prov)}catch(e){
     if(e&&/popup-blocked|operation-not-supported|web-storage/.test(e.code||'')){try{await A.signInWithRedirect(auth,prov);return}catch(e2){}}
     gMsg.textContent=e&&/popup-closed|cancelled-popup/.test(e.code||'')?'Giriş penceresi kapandı, tekrar dene.':'Giriş yapılamadı, tekrar dene.'}};
@@ -398,7 +398,7 @@ render();
   A.onAuthStateChanged(auth,u=>{
     if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}
     if(!u){S={};sel=null;loaded=false;render();gate.hidden=false;gIn.hidden=false;gOut.hidden=true;gMsg.textContent='Defter sadece senin hesabınla açılır.';return}
-    if((u.email||'').toLowerCase()!==HOCA){gate.hidden=false;gIn.hidden=true;gOut.hidden=false;gMsg.textContent=u.email+' hesabının bu deftere erişimi yok.';return}
+    if(!HOCALAR.includes((u.email||'').toLowerCase())){gate.hidden=false;gIn.hidden=true;gOut.hidden=false;gMsg.textContent=u.email+' hesabının bu deftere erişimi yok.';return}
     gate.hidden=true;status('Yükleniyor…');
     unsub2=FS.onSnapshot(FS.collection(db,'isaret'),snap=>{ISR={};snap.docs.forEach(d=>ISR[d.id]=(d.data()||{}).d||{});
       const editing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&document.activeElement.closest('#main');if(!editing)render();else renderList()},()=>{});
