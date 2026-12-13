@@ -298,7 +298,7 @@ if(r==2&&v==4)k="hoN";else if(r==1&&v==8){k="bnN";g*=1.3}else{const q=SKM[r];if(
 if(r==0)g*=.42;if(r==1)g*=v==8?.6:.55;
 const e=BUF[k];if(!e)return 0;
 if(OH&&((r==2&&v!=4)||r==8)){OH.gain.setTargetAtTime(0,t,.015);OH=null}
-const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=e.b;s.playbackRate.value=rt;gn.gain.value=g;s.connect(gn);gn.connect(OUT());s.start(t,e.o);if(r<2){gn.gain.setValueAtTime(g,t);gn.gain.setTargetAtTime(0,t+(r==0?1.2:.7),r==0?.6:.35)}
+const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=e.b;s.playbackRate.value=rt;gn.gain.value=g;s.connect(gn);if(r==6){const q=ac.createBiquadFilter();q.type="peaking";q.frequency.value=590;q.Q.value=4;q.gain.value=-18;gn.connect(q);q.connect(OUT())}else gn.connect(OUT());s.start(t,e.o);if(r<2){gn.gain.setValueAtTime(g,t);gn.gain.setTargetAtTime(0,t+(r==0?1.2:.7),r==0?.6:.35)}
 if(r==2&&v==4)OH=gn;return 1}
 function snd(r,t,v,dur){v=v||1;
 if(v==6){for(let j=0,e=Math.min(dur||.2,2.5);j*.045<e;j++){GM=Math.max(.3,.75-j*.03);snd1(r,t+j*.045)}GM=1;return}
@@ -347,7 +347,7 @@ $("un").onclick=undo;$("re").onclick=redo;
 $("pop").onclick=()=>$("pof").click();$("pof").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=new TextDecoder("latin1").decode(await f.arrayBuffer()).match(/%DAVULHOCAM:([^\r\n]+)/);if(!m){const d=$("pom");d.textContent="Bu PDF açılamadı. Sadece bu araçla indirilen PDF’ler açılabilir (bu özellik eklendikten sonra indirilenler).";d.style.display="block";setTimeout(()=>d.style.display="none",6000);return}history.replaceState(null,"",location.pathname+location.search+"#"+m[1]);location.reload()};
 
 $("ttl").oninput=e=>{TT=e.target.value;$("ptt").textContent=TT;save()};
-const pc=(ri,k,el,v)=>{S[ri][k]=v;el.classList.toggle("on",!!v);el.textContent={2:">",3:"g",4:"o",5:"f",6:"r",7:"~",8:"b"}[v]||""};
+const pc=(ri,k,el,v)=>{S[ri][k]=v;el.classList.toggle("on",!!v);el.textContent={2:">",3:"g",4:"o",5:"f",6:"r",7:"~",8:"b",9:"×",10:"▲"}[v]||""};
 addEventListener("pointerup",()=>{if(DR){DR=null;draw()}setTimeout(()=>SKP=0,0)});
 addEventListener("keydown",e=>{const g=e.target,ed=g&&(g.tagName=="SELECT"||g.tagName=="TEXTAREA"||(g.tagName=="INPUT"&&g.type!="checkbox"&&g.type!="range")),k=(e.key||"").toLowerCase();if(ed)return;if((e.ctrlKey||e.metaKey)&&k=="z"){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&k=="y"){e.preventDefault();redo()}else if(e.key==" "){e.preventDefault();$("pl").click()}});
 (()=>{const r=$("bpm");const st=d=>{const v=Math.min(300,Math.max(40,+r.value+d));if(v!=+r.value){r.value=v;r.dispatchEvent(new Event("input",{bubbles:true}))}};[["bmn",-1],["bpl",1]].forEach(([id,d])=>{const b=$(id);let t,i;const stop=()=>{clearTimeout(t);clearInterval(i)};b.addEventListener("pointerdown",e=>{e.preventDefault();stop();st(d);t=setTimeout(()=>{i=setInterval(()=>st(d),80)},450)});["pointerup","pointerleave","pointercancel"].forEach(v=>b.addEventListener(v,stop));b.addEventListener("click",e=>{if(e.detail===0)st(d)});b.addEventListener("contextmenu",e=>e.preventDefault())})})();
