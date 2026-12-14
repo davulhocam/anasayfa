@@ -210,7 +210,7 @@ function payload(s){
 function linkFor(s){return s.kod?SITE+s.kod:''}
 const TUR={egz:'Egzersiz',sarki:'Şarkı',nota:'Nota',ritim:'Ritim',video:'Video'};
 const turTahmin=l=>!l?'':/kendi-ritmini-olustur/.test(l)?'ritim':/youtube\.com|youtu\.be|vimeo\.com/.test(l)?'video':/spotify\.com|music\.apple\.com|deezer\.com/.test(l)?'sarki':/\.pdf(\?|#|$)|drive\.google\.com|docs\.google\.com|dropbox\.com/.test(l)?'nota':'';
-const linkAd=(k,l)=>/kendi-ritmini-olustur/.test(l)||k==='ritim'?'▶ Ritim':/spotify\.com/.test(l)?'♫ Spotify':/youtube\.com|youtu\.be/.test(l)?'▶ YouTube':k==='nota'?'📄 Nota':(()=>{try{return '↗ '+new URL(l).hostname.replace(/^www\./,'')}catch(e){return '↗ Link'}})();
+const linkAd=(k,l)=>/davulhocam\.com\/dosya\.html#/.test(l)?'📎 Dosya':/kendi-ritmini-olustur/.test(l)||k==='ritim'?'▶ Ritim':/spotify\.com/.test(l)?'♫ Spotify':/youtube\.com|youtu\.be/.test(l)?'▶ YouTube':k==='nota'?'📄 Nota':(()=>{try{return '↗ '+new URL(l).hostname.replace(/^www\./,'')}catch(e){return '↗ Link'}})();
 function itemsHtml(arr,kind){return arr.length?`<ul class="items">${arr.map(x=>`<li class="${x.ok?'ok':''}"><button type="button" class="cb" data-act="tog" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Tamamlandı" aria-pressed="${x.ok?'true':'false'}">${x.ok?'✓':''}</button><div class="bd">${x.k&&TUR[x.k]?`<span class="chip" style="font-size:12px;padding:1px 8px;background:var(--od);color:#ffa54d;display:inline-block;margin-bottom:3px">${TUR[x.k]}</span>`:''}<div class="t">${esc(x.t)}</div>${!x.ok&&ogrIsaret(S[sel],kind,x)?`<div class="oi">✓ Öğrenci çalıştım dedi · ${esc(fd(ogrIsaret(S[sel],kind,x)))}</div>`:''}${x.l&&/^https:\/\//.test(x.l)?`<a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(linkAd(x.k,x.l))}</a>`:''}${kind==='odev'&&x.l&&x.l.startsWith('https://www.davulhocam.com/kendi-ritmini-olustur.html#')?` <button type="button" class="btn sm" data-act="rzed" data-i="${esc(x.i)}" style="min-height:30px;margin-left:6px">Düzenle</button>`:''}</div><button type="button" class="ic" data-act="del" data-k="${kind}" data-i="${esc(x.i)}" aria-label="Sil" title="Sil">✕</button></li>`).join('')}</ul>`:`<p class="mu note" style="margin:0">Henüz yok.</p>`}
 function renderMain(){
   const m=$('main');$('wrap').classList.toggle('det',!!sel);
@@ -231,7 +231,7 @@ function renderMain(){
 <section class="card"><h3>Ödevler <small>${od.filter(x=>!x.ok).length} açık</small></h3>
 ${itemsHtml(od,'odev')}
 <form class="row" data-f="odev"><select name="k" aria-label="Ödev türü" style="flex:0 1 130px"><option value="">Tür (otomatik)</option><option value="egz">Egzersiz</option><option value="sarki">Şarkı</option><option value="nota">Nota</option><option value="ritim">Ritim</option><option value="video">Video</option></select><input name="t" placeholder="Örn: ‘X’ şarkısına eşlik, 70 BPM" required><input name="l" type="url" placeholder="Link: şarkı, nota, video ya da ritim (isteğe bağlı)"><button class="btn sm pri" type="submit">Ekle</button></form>
-<div class="row"><button type="button" class="btn sm" data-act="rz" style="border-color:var(--o);color:var(--o)">＋ Ritim yaz</button><span class="note mu">Kendi Ritmini Oluştur burada açılır; yazdığın ritim ödeve linkiyle eklenir.</span></div>
+<div class="row"><button type="button" class="btn sm" data-act="rz" style="border-color:var(--o);color:var(--o)">＋ Ritim yaz</button><label class="btn sm" style="border-color:var(--o);color:var(--o);cursor:pointer">📎 Dosya yükle<input type="file" id="fUp" accept="application/pdf,image/*,audio/*,video/*,.pdf,.mp3,.m4a,.wav,.gp,.gp5,.gpx,.txt,.doc,.docx" style="display:none"></label><span class="note mu" id="upSt">PDF nota, fotoğraf, ses kaydı… (en fazla 15 MB). Ödev adını yukarıya yazarsan o ad kullanılır.</span></div>
 <p class="note mu" style="margin:0">Ya da YouTube, Spotify, Google Drive/PDF nota linki yapıştır. Türü seçmezsen linkten anlarım.</p>
 </section>
 <section class="card"><h3>Eksikler <small>${ek.filter(x=>!x.ok).length} açık</small></h3>
@@ -359,7 +359,7 @@ document.addEventListener('click',async e=>{
   if(a==='rz'){ritimAc();return}
   if(a==='rzed'){ritimAc(b.dataset.i);return}
   if(a==='tog'||a==='del'){const k=b.dataset.k,arr=s[k]||[],x=arr.find(y=>y.i===b.dataset.i);if(!x)return;
-    if(a==='tog'){x.ok=!x.ok;if(x.ok)x.okd=today();else delete x.okd}else{if(k==='ders'&&!(await ask('Ders kaydı silinsin mi?',`<p class="mu">${esc(fd(x.d))}: ${esc(x.c)}</p>`,'Sil')))return;s[k]=arr.filter(y=>y!==x)}
+    if(a==='tog'){x.ok=!x.ok;if(x.ok)x.okd=today();else delete x.okd}else{if(k==='odev'&&x.l)dosyaSil(x.l);if(k==='ders'&&!(await ask('Ders kaydı silinsin mi?',`<p class="mu">${esc(fd(x.d))}: ${esc(x.c)}</p>`,'Sil')))return;s[k]=arr.filter(y=>y!==x)}
     save(sel);render();return}
   if(a==='copy'){const L=linkFor(s);
     try{await navigator.clipboard.writeText(L);$('cpd').textContent='Kopyalandı ✓ Instagram’dan gönderebilirsin.'}catch(err){$('cpd').textContent='Kopyalanamadı; yukarıdaki linki basılı tutup kopyala.'}
@@ -373,6 +373,31 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
   if(k==='ders'){if(!v('c'))return;(s.ders=s.ders||[]).push({i:uid(),d:v('d')||today(),c:v('c'),n:v('n')})}
   else{if(!v('t'))return;const x={i:uid(),t:v('t'),ok:false};const l=v('l');if(l&&/^https:\/\//.test(l))x.l=l;if(k==='odev'){const tk=v('k')||turTahmin(x.l);if(tk)x.k=tk}(s[k]=s[k]||[]).push(x)}
   save(sel);render();const nf=document.querySelector(`form[data-f="${k}"] [name=${k==='ders'?'c':'t'}]`);if(nf)nf.focus()});
+const DOSYA='https://www.davulhocam.com/dosya.html#',PARCA=700000;
+function dosyaSil(l){if(!l.startsWith(DOSYA)||!db)return;const fid=l.slice(DOSYA.length);if(!/^[a-z0-9]{8,32}$/.test(fid))return;
+  F.getDoc(F.doc(db,'ogrenciler','f-'+fid)).then(d=>{const n=(d.exists()&&d.data().n)||0;const ps=[F.deleteDoc(F.doc(db,'ogrenciler','f-'+fid))];for(let j=0;j<n;j++)ps.push(F.deleteDoc(F.doc(db,'ogrenciler','f-'+fid+'-'+j)));return Promise.all(ps)}).catch(()=>{})}
+async function kucult(f){if(!/^image\/(jpeg|png|webp|heic)/.test(f.type)||f.size<1.2e6)return f;
+  try{const bm=await createImageBitmap(f);const r=Math.min(1,2200/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));if(b&&b.size<f.size)return new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){}return f}
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+let yukleniyor=false;
+async function dosyaYukle(file,inp){const s=S[sel],id=sel,st=$('upSt');if(!s||!file||yukleniyor)return;if(!db){status('Bağlantı bekleniyor…');return}
+  const yaz=t=>{if(st&&document.body.contains(st))st.textContent=t;status(t)};
+  try{yukleniyor=true;file=await kucult(file);
+    if(file.size>15*1024*1024){yaz('Dosya çok büyük ('+(file.size/1048576).toFixed(1)+' MB). En fazla 15 MB.');return}
+    const tf=document.querySelector('form[data-f="odev"] [name=t]'),kf=document.querySelector('form[data-f="odev"] [name=k]');
+    const ad=(tf&&tf.value.trim())||file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Dosya';
+    const tip=file.type||'application/octet-stream';
+    const k=(kf&&kf.value)||(/pdf|image/.test(tip)||/\.(pdf|gpx?|gp5)$/i.test(file.name)?'nota':/^audio/.test(tip)?'sarki':/^video/.test(tip)?'video':'');
+    const data=b64(await file.arrayBuffer());const n=Math.ceil(data.length/PARCA)||1;
+    const a=new Uint32Array(16);crypto.getRandomValues(a);const fid=[...a].map(x=>KA[x%KA.length]).join('');
+    for(let j=0;j<n;j++){yaz('Yükleniyor… %'+Math.round(j/n*100));await F.setDoc(F.doc(db,'ogrenciler','f-'+fid+'-'+j),{b:data.slice(j*PARCA,(j+1)*PARCA)})}
+    await F.setDoc(F.doc(db,'ogrenciler','f-'+fid),{dosya:true,ad:file.name,baslik:ad,tip,boyut:file.size,n,t:Date.now()});
+    const c=S[id];if(!c)return;const x={i:uid(),t:ad,l:DOSYA+fid,ok:false};if(k)x.k=k;(c.odev=c.odev||[]).push(x);
+    if(tf&&sel===id)tf.value='';save(id);render();yaz('Dosya yüklendi ✓ Öğrenci linkinde görünüyor.')}
+  catch(e){console.error(e);yaz('Yüklenemedi'+(e&&e.code==='permission-denied'?' (izin yok)':'')+', tekrar dene.')}
+  finally{yukleniyor=false;if(inp)inp.value=''}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='fUp'&&e.target.files&&e.target.files[0])dosyaYukle(e.target.files[0],e.target)});
 async function newStudent(){if(!db){status('Bağlantı bekleniyor…');return}
   const d=await ask('Yeni öğrenci','<label class="lb">Ad soyad<input id="nAd" placeholder="Örn: Ayşe Kaya" required></label>','Ekle');if(!d)return;const ad=($('nAd').value||'').trim();if(!ad)return;
   const id=uid();S[id]={ad,grup:'',yer:'',seviye:'',veli:'',bas:today(),aktif:true,mesaj:'',odev:[],eksik:[],ders:[],ozel:'',olusturma:Date.now()};sel=id;save(id);render()}

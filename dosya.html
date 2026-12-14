@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ödev dosyası | Davul Hocam</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--o:#ff7a00;--bg:#0c0c0c;--p:#161616;--p2:#1e1e1e;--l:#2a2a2a;--mu:#a3a3a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f2f2f2;font:16px/1.55 Inter,Arial,sans-serif}
+a{color:var(--o)}
+.hd{border-bottom:1px solid #222}
+.in{max-width:760px;margin:0 auto;padding:0 20px}
+.hd .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.lg{display:flex;align-items:center;gap:10px;color:#d4d4d4;text-decoration:none;font-weight:300;letter-spacing:.3em;font-size:13px}
+.lg img{width:36px;height:36px;border-radius:9px;display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--o);color:#000;font-weight:700;font-size:14px;text-decoration:none}
+.hero{padding:34px 0 8px}
+.eb{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+h1{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:clamp(32px,7vw,48px);line-height:1.04;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--o)}
+.up{margin:10px 0 0;color:var(--mu);font-size:14px}
+.msg{margin:22px 0 0;background:var(--o);color:#0c0c0c;border-radius:16px;padding:16px 18px}
+.msg b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.msg p{margin:0;font-size:17px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+h2{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:22px;margin:34px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h2 small{font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:var(--mu)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.it{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.it.ok{opacity:.55}
+.it.ok .t{text-decoration:line-through}
+.cb{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #555;background:none;color:#000;font-weight:900;font-size:16px;padding:0;cursor:pointer;margin-top:1px}
+.it.ok .cb{background:var(--o);border-color:var(--o)}
+.bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ty{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#2a1a0c;color:#ffa54d}
+.t{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.go{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--o);color:var(--o);font-weight:700;font-size:15px;text-decoration:none;max-width:100%}
+.go:hover{background:var(--o);color:#000}
+.ek .it{border-left:4px solid var(--o)}
+.empty{color:var(--mu);margin:0}
+.gc .it{padding:12px 14px;background:none;border-style:dashed}
+.gc .t{font-size:15px;font-weight:500;color:#d4d4d4}
+.gc .dt{font-size:13px;color:var(--mu)}
+.gc .go{min-height:36px;font-size:14px;padding:0 13px}
+.ok2{flex:none;width:26px;height:26px;border-radius:50%;background:#1f3a2a;color:#5fd38d;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:1px}
+.tip{margin:10px 0 0;color:var(--mu);font-size:13px}
+.err{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:22px;margin-top:30px}
+.ft{border-top:1px solid #222;margin-top:48px}
+.ft .in{padding-top:22px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mu)}
+.ft a{color:#d4d4d4;text-decoration:none}
+.ft a:hover{color:var(--o)}
+.box{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:18px;margin-top:22px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--o);color:var(--o);font-weight:700;font-size:15px;text-decoration:none;background:none;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--o);color:#000}
+.pv{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.pv canvas,.pv img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+.pv audio,.pv video{width:100%}
+.bar{height:6px;background:#2a2a2a;border-radius:99px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--o);transition:width .2s}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in">
+<a class="lg" href="https://www.davulhocam.com/"><img src="/icon-192.png" alt="" width="36" height="36">DAVULHOCAM</a>
+<a class="pill" href="https://ig.me/m/davulhocam" target="_blank" rel="noopener">Hocana yaz</a>
+</div></header>
+<main class="in" id="app"><section class="hero"><p class="eb">Ödev dosyası</p><h1 id="ttl">Yükleniyor…</h1><p class="up" id="inf"></p></section><div class="bar" id="bar"><i></i></div><div id="out"></div></main>
+<footer class="ft"><div class="in">
+<a href="https://www.davulhocam.com/kendi-ritmini-olustur.html">Kendi Ritmini Oluştur</a>
+<a href="https://www.davulhocam.com/">davulhocam.com</a>
+<a href="https://instagram.com/davulhocam" target="_blank" rel="noopener">@davulhocam</a>
+</div></footer>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U='https://firestore.googleapis.com/v1/projects/davulhocam-74114/databases/(default)/documents/ogrenciler/',K='?key=AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90';
+const fid=(location.hash||'').slice(1);
+const hata=t=>{$('ttl').textContent='Dosya açılamadı';$('inf').textContent='';$('bar').remove();$('out').innerHTML='<div class="err">'+t+'<div class="acts"><a class="btn" href="https://ig.me/m/davulhocam" target="_blank" rel="noopener">Hocana yaz</a></div></div>'};
+addEventListener('hashchange',()=>location.reload());
+if(!/^[a-z0-9]{8,32}$/.test(fid)){hata('Link eksik ya da hatalı. Linki hocandan tekrar iste.');return}
+const al=async id=>{const r=await fetch(U+id+K,{cache:'no-store'});if(r.status===404)throw 'yok';if(!r.ok)throw 'ag';return (await r.json()).fields||{}};
+const sv=v=>v?(v.stringValue??v.integerValue??v.doubleValue??v.booleanValue):undefined;
+let m;try{m=await al('f-'+fid)}catch(e){hata(e==='yok'?'Bu dosya kaldırılmış. Hocana sorabilirsin.':'İnternet bağlantını kontrol edip sayfayı yenile.');return}
+const ad=sv(m.ad)||'dosya',tip=sv(m.tip)||'application/octet-stream',n=+sv(m.n)||1,boyut=+sv(m.boyut)||0;
+document.title=(sv(m.baslik)||ad)+' | Davul Hocam';$('ttl').textContent=sv(m.baslik)||ad;$('inf').textContent=ad+(boyut?' · '+(boyut>1048576?(boyut/1048576).toFixed(1)+' MB':Math.max(1,Math.round(boyut/1024))+' KB'):'');
+let bitti=0;const bar=$('bar').firstElementChild;
+let parca;try{parca=await Promise.all([...Array(n).keys()].map(j=>al('f-'+fid+'-'+j).then(f=>{bitti++;bar.style.width=Math.round(bitti/n*100)+'%';return sv(f.b)||''})))}catch(e){hata('Dosya indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile.');return}
+const bin=atob(parca.join(''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+const blob=new Blob([u],{type:tip}),url=URL.createObjectURL(blob);$('bar').remove();
+const pdf=/pdf/.test(tip)||/\.pdf$/i.test(ad);
+$('out').innerHTML='<div class="acts"><a class="btn pri" href="'+url+'" target="_blank" rel="noopener">'+(pdf?'📄 Tam ekran aç':'↗ Aç')+'</a><a class="btn" href="'+url+'" download="'+esc(ad)+'">⬇ İndir</a></div><div class="pv" id="pv"></div>';
+const pv=$('pv');
+if(/^image\//.test(tip)){const i=new Image();i.src=url;i.alt=ad;pv.append(i)}
+else if(/^audio\//.test(tip)){pv.innerHTML='<audio controls preload="metadata" src="'+url+'"></audio>'}
+else if(/^video\//.test(tip)){pv.innerHTML='<video controls playsinline preload="metadata" src="'+url+'"></video>'}
+else if(pdf){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/pdfjs/pdf.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:u.slice()}).promise;const w=Math.min(pv.clientWidth||700,1000),dpr=Math.min(devicePixelRatio||1,2.5);
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:w/v0.width*dpr});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;pv.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+ }catch(e){console.error(e);pv.innerHTML='<p class="tip">Önizleme gösterilemedi; “Tam ekran aç” ya da “İndir” ile açabilirsin.</p>'}}
+else pv.innerHTML='<p class="tip">Bu dosyayı “İndir” ile telefonuna kaydedip açabilirsin.</p>';
+})();
+</script>
+</body>
+</html>

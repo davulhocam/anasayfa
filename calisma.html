@@ -85,6 +85,7 @@ function guess(l){
   return '';
 }
 function btnLabel(k,l){
+  if(/davulhocam\.com\/dosya\.html#/.test(l))return k==='nota'?'📄 Notayı aç':k==='sarki'?'♫ Kaydı dinle':k==='video'?'▶ Videoyu izle':'📎 Dosyayı aç';
   if(k==='ritim'||/kendi-ritmini-olustur/.test(l))return '▶ Ritmi aç ve dinle';
   if(/spotify\.com/.test(l))return '♫ Spotify’da dinle';
   if(/music\.apple\.com/.test(l))return '♫ Apple Music’te dinle';
