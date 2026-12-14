@@ -122,11 +122,11 @@ input[type=range]{accent-color:var(--o);width:140px}
 </ol>
 <ul>
 <li><b>Vuruş türü:</b> Accent, Ghost, Açık hi-hat, Flam, Ride bell, Cross stick (Snare satırı), Cowbell (Ride satırı). Önce türü seç, sonra kutuya tıkla.</li>
-<li><b>Ölçü bölmesi:</b> <b>Gelişmiş → Ölçü bölmesi</b>’ni aç; her ölçünün başında çıkan <b>Bölme</b> menüsünden o ölçüye ayrı bölme ver (ör. 1. ölçü 1’lik, 2. ölçü 2’lik, 3. ölçü 4’lük).</li>
+<li><b>Ölçü bölmesi:</b> <b>Gelişmiş → Bölme → Her ölçüye ayrı bölme</b>’yi aç; her ölçünün başında çıkan <b>Bölme</b> menüsünden o ölçüye ayrı bölme ver (ör. 1. ölçü 1’lik, 2. ölçü 2’lik, 3. ölçü 4’lük).</li>
 <li><b>Noktalı:</b> Vuruş türünden <b>Noktalı</b>’yı seç, notaya dokun; nota yarısı kadar uzar. Tekrar dokunursan nokta kalkar.</li>
-<li><b>Vuruş bölmesi:</b> Her vuruşa ayrı bölme verir (ör. bir vuruş 3’leme, diğeri 16’lık).</li>
+<li><b>Vuruş bölmesi:</b> <b>Gelişmiş → Bölme → Her vuruşa ayrı bölme</b>; her vuruşa ayrı bölme verir (ör. bir vuruş 3’leme, diğeri 16’lık).</li>
 <li><b>İşaret ekle…:</b> Tekrar, %, kapılar, Coda, döngü gibi işaretler.</li>
-<li><b>Gelişmiş:</b> Ölçü bölmesi, sayım, susları göster, swing ve sticking.</li>
+<li><b>Gelişmiş:</b> Ölçü/vuruş bölmesi, sayım, susları göster, swing ve sticking.</li>
 </ul>
 <div class="ip">Bölmeyi nota yazmadan önce seç, sonradan değiştirirsen bazı notalar silinebilir. Yanlışlıkla olursa <b>Geri al</b>.</div>
 </div>
@@ -143,11 +143,11 @@ input[type=range]{accent-color:var(--o);width:140px}
 <button class="sw on" id="lpb" aria-pressed="true">Döngü</button><button id="lpc" hidden title="Döngüye eklenen ölçüleri temizle">↻ Ölçü döngüsünü temizle</button>
 </div>
 <div id="grid"></div>
-<div class="gf"><button id="allr"></button><button id="sbB" title="Her vuruşun bölmesini menüyle seç">Vuruş bölmesi</button><button id="cl">Temizle</button><span class="push"><button id="un" title="Geri al (Ctrl+Z)">↶ Geri al</button><button id="re" title="İleri al (Ctrl+Y)">İleri al ↷</button></span></div>
+<div class="gf"><button id="allr"></button><button id="cl">Temizle</button><span class="push"><button id="un" title="Geri al (Ctrl+Z)">↶ Geri al</button><button id="re" title="İleri al (Ctrl+Y)">İleri al ↷</button></span></div>
 <div class="exp"><button id="pdl" class="pri">PDF İndir</button><button id="pcp">Link Kopyala</button><button id="pr">Yazdır</button><button id="pop" title="Bu araçla indirdiğiniz bir PDF’i açıp düzenlemeye devam edin">PDF’ten aç</button><input type="file" id="pof" accept="application/pdf,.pdf" hidden></div><div id="pom" style="display:none;color:#ff7a00;font-size:.85rem;margin-top:8px"></div>
 </div>
 <aside class="side"><h3>Gelişmiş</h3>
-<details><summary>Ölçü bölmesi</summary><div class="in"><label><input type="checkbox" id="mbv"> Her ölçüye ayrı bölme</label><small style="color:#888;font-size:.75rem">Açınca her ölçünün başında Bölme menüsü çıkar (ör. 1. ölçü 1’lik, 2. ölçü 2’lik).</small></div></details>
+<details><summary>Bölme</summary><div class="in"><label><input type="checkbox" id="mbv"> Her ölçüye ayrı bölme</label><small style="color:#888;font-size:.75rem">Her ölçünün başında Bölme menüsü çıkar (ör. 1. ölçü 1’lik, 2. ölçü 2’lik).</small><label><input type="checkbox" id="sbv"> Her vuruşa ayrı bölme</label><small style="color:#888;font-size:.75rem">Her vuruşun üstünde Bölme menüsü çıkar (ör. bir vuruş 3’leme, diğeri 16’lık).</small></div></details>
 <details><summary>Sayım ve swing</summary><div class="in"><label><input type="checkbox" id="cn"> Sayım</label><label><input type="checkbox" id="sr" checked> Susları göster</label><label>Swing <input type="range" id="sw" min="0" max="100" value="0"></label></div></details>
 <details><summary>Sticking</summary><div class="in"><select id="stp"><option value="">Sticking kalıbı…</option><option value="RLRL">Single Stroke</option><option value="RRLL">Double Stroke</option><option value="RLRRLRLL">Paradidles</option></select>
 <button id="sk">Sticking</button></div></details>
@@ -368,7 +368,7 @@ addEventListener("keyup",e=>{const g=e.target;if(e.key==" "&&!(g&&(g.tagName=="S
 (()=>{const b=$("tools"),l=document.createElement("label");l.textContent="Vuruş türü:";b.append(l);
 const sync=()=>{b.querySelectorAll("button[data-v]").forEach(z=>z.classList.toggle("on",z.dataset.v==String(TL)))};
 [[1,"Normal"],[2,"Accent  >"],[3,"Ghost ( )"],[4,"Açık hi-hat  o"],[8,"Ride bell"],[5,"Flam"],[9,"Cross stick"],[10,"Cowbell"],[11,"Noktalı  ."]].forEach(([v,x])=>{const e=document.createElement("button");e.textContent=x;e.dataset.v=v;e.className=v==TL?"on":"";e.title={9:"Sadece Snare satırında",10:"Ride satırında çalınır",11:"Notaya nokta koyar: nota yarısı kadar uzar (2’lik, 4’lük, 8’lik)"}[v]||"";e.onclick=()=>{TL=v;sync();if((v==8||v==10)&&HR[1]){HR[1]=false;draw();updAll()}};b.append(e)});
-const sb=$("sbB");sb.onclick=()=>{SB=!SB;sb.classList.toggle("on",!!SB);draw()};
+$("sbv").onchange=e=>{SB=e.target.checked?1:0;draw()};
 })();
 HR=R.map((_,i)=>![0,2,5,7].includes(i));
 const BASIC=()=>R.map((_,i)=>![0,2,5,7].includes(i)),updAll=()=>{$("allr").textContent=HR.some(v=>v)?"+ Ride, Tom’lar ve HH pedal":"− Sadece temel enstrümanlar"};
