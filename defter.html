@@ -339,7 +339,7 @@ function ritimAc(eid){const s=S[sel];if(!s)return;const ed=eid?(s.odev||[]).find
   $('rzF').addEventListener('load',gom);
   $('rzOk').onclick=()=>{const f=$('rzF');let w;try{w=f.contentWindow;w.document}catch(e){w=null}if(!w){$('rzSt').textContent='Ritim okunamadı, tekrar dene.';return}
       const hash=w.location.hash.slice(1),dd=w.document,title=(dd.getElementById('ttl')||{}).value||'',bpm=(dd.getElementById('bpm')||{}).value||'';
-      const p=(hash||'').split('|');if(!hash||p.length<4||!/[1-9c]/.test(p[3]||'')){$('rzSt').textContent='Önce ritmi yaz.';return}
+      let hz=hash||'';if(hz.startsWith('r1-')){try{hz=atob(hz.slice(3).replace(/-/g,'+').replace(/_/g,'/'))}catch(e){hz=''}}const p=hz.split('|');if(!hash||p.length<4||!/[1-9c]/.test(p[3]||'')){$('rzSt').textContent='Önce ritmi yaz.';return}
       const c=S[sel];if(!c)return;let t=title.trim()||(ed?ed.t.replace(/,\s*\d+\s*BPM$/i,''):'Ritim çalışması');t=t.replace(/,\s*\d+\s*BPM$/i,'')+', '+(bpm||p[2])+' BPM';
       const l=RITIM+hash;const x=ed?(c.odev||[]).find(y=>y.i===eid):null;
       if(x){x.t=t;x.l=l;x.k='ritim'}else (c.odev=c.odev||[]).push({i:uid(),t,l,k:'ritim',ok:false});
