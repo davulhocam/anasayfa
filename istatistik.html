@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Araç istatistikleri | Davul Hocam</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0c0c;color:#f2f2f2;font-family:Inter,Arial,sans-serif}
+a{color:#ff7a00;text-decoration:none}
+.w{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+h1{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:32px;margin:8px 0 4px}h1 span{color:#ff7a00}
+.sub{color:#9a9a9a;margin:0 0 22px;font-size:15px}
+.gate{text-align:center;padding:80px 0}.btn{background:#fff;color:#111;border:0;border-radius:999px;padding:13px 22px;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn2{background:transparent;color:#ddd;border:1px solid #333;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.bar button{background:#1a1a1a;color:#ddd;border:1px solid #2a2a2a;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}.bar button.on{background:#ff7a00;color:#111;border-color:#ff7a00}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+.c{background:#161616;border:1px solid #262626;border-radius:16px;padding:16px}.c b{display:block;font-family:Archivo,Arial,sans-serif;font-size:28px;font-weight:900}.c small{color:#9a9a9a;font-size:13px;line-height:1.35;display:block;margin-top:4px}
+h2{font-size:17px;margin:0 0 10px}
+.tb{overflow-x:auto;border:1px solid #262626;border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #222;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#9a9a9a;font-weight:600;background:#141414}tr:last-child td{border-bottom:0}
+.note{color:#8a8a8a;font-size:13px;line-height:1.5;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="w">
+<div style="display:flex;justify-content:space-between;align-items:center"><a href="/">DAVULHOCAM</a><button class="btn2" id="out" hidden>Çıkış</button></div>
+<h1>Araç <span>istatistikleri</span></h1>
+<p class="sub">Kendi Ritmini Oluştur aracının kullanımı. Kişisel bilgi tutulmaz, sadece günlük toplamlar.</p>
+<div id="gate" class="gate"><p id="msg" class="sub">Yükleniyor…</p><button class="btn" id="in" hidden>Google ile giriş yap</button></div>
+<div id="app" hidden>
+<div class="bar" id="bar"><button data-g="7">Son 7 gün</button><button data-g="30" class="on">Son 30 gün</button><button data-g="0">Tümü</button></div>
+<div class="k" id="k"></div>
+<h2>Günlere göre</h2>
+<div class="tb"><table><thead><tr><th>Gün</th><th>Açılış</th><th>Yeni kişi</th><th>Ort. süre</th><th>2 dk+ kalan</th><th>Ritim çalan</th><th>Çalma süresi</th><th>PDF</th><th>Link</th><th>Yazdır</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Süreler yalnızca sayfa ekrandayken sayılır. "Ritim çalan", PDF, link ve yazdır her ziyarette en fazla bir kez sayılır. Kendi cihazınız (davulhocam.com/?benim ile işaretlenen) sayılmaz. Sayaç 25 Aralık 2026'da başladı.</p>
+</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id),V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const HOCALAR=['ozerilker88@gmail.com','davulhocam@gmail.com'];
+const cfg={apiKey:"AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90",authDomain:"davulhocam-74114.firebaseapp.com",projectId:"davulhocam-74114",storageBucket:"davulhocam-74114.firebasestorage.app",messagingSenderId:"719265056472",appId:"1:719265056472:web:d04986c7094b334c0239ad"};
+let ap,A,FS;
+try{[ap,A,FS]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')])}catch(e){$('msg').textContent='Bağlanılamadı. İnterneti kontrol edip sayfayı yenileyin.';throw e}
+const app=ap.initializeApp(cfg),auth=A.getAuth(app),db=FS.getFirestore(app);
+const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+$('in').onclick=async()=>{try{await A.signInWithPopup(auth,prov)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))A.signInWithRedirect(auth,prov);else $('msg').textContent='Giriş yapılamadı, tekrar deneyin.'}};
+$('out').onclick=()=>A.signOut(auth);
+try{await A.getRedirectResult(auth)}catch(e){}
+let G={},gun=30;
+const sure=s=>{s=Math.round(s||0);if(s<60)return s+' sn';const m=Math.floor(s/60);if(m<60)return m+' dk '+(s%60?s%60+' sn':'');return Math.floor(m/60)+' sa '+(m%60)+' dk'};
+const yuzde=(a,b)=>b?Math.round(100*(a||0)/b)+'%':'–';
+const tr=d=>{const [y,m,g]=d.split('-');return +g+' '+['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][m-1]+' '+y};
+function ciz(){
+  const bugun=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+  const sin=gun?new Date(Date.now()+3*3600e3-(gun-1)*864e5).toISOString().slice(0,10):'0';
+  const g=Object.keys(G).filter(d=>d>='2026-12-25'&&d>=sin&&d<=bugun).sort().reverse();
+  const T={};g.forEach(d=>Object.entries(G[d]).forEach(([k,v])=>T[k]=(T[k]||0)+(+v||0)));
+  const ac=T.acilis||0;
+  $('k').innerHTML=[[ac,'Açılış','aracın kaç kez açıldığı'],[T.yeni||0,'Yeni kişi','bu cihazda aracı ilk kez açanlar'],[sure(ac?T.sn/ac:0),'Ortalama süre','bir açılışta ekranda kalınan süre'],[yuzde(T.d2,ac),'2 dakikadan uzun kalan',(T.d10||0)+' açılış 10 dakikayı geçti'],[yuzde(T.cal,ac),'Ritmi çalan',sure(T.calsn)+' toplam çalma'],[(T.pdf||0)+' / '+(T.link||0),'PDF indiren / link kopyalayan',(T.yazdir||0)+' yazdırma']]
+    .map(([b,t,s])=>`<div class="c"><small>${t}</small><b>${b}</b><small>${s}</small></div>`).join('');
+  $('tb').innerHTML=g.length?g.map(d=>{const x=G[d],a=+x.acilis||0;return `<tr><td>${tr(d)}</td><td>${a}</td><td>${x.yeni||0}</td><td>${sure(a?x.sn/a:0)}</td><td>${yuzde(x.d2,a)}</td><td>${yuzde(x.cal,a)}</td><td>${sure(x.calsn)}</td><td>${x.pdf||0}</td><td>${x.link||0}</td><td>${x.yazdir||0}</td></tr>`}).join(''):'<tr><td colspan="10" style="text-align:center;color:#8a8a8a">Henüz kayıt yok.</td></tr>';
+}
+$('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;gun=+b.dataset.g;[...$('bar').children].forEach(x=>x.classList.toggle('on',x===b));ciz()};
+let un=null;
+A.onAuthStateChanged(auth,u=>{if(un){un();un=null}
+  if(!u){$('app').hidden=true;$('gate').hidden=false;$('in').hidden=false;$('out').hidden=true;$('msg').textContent='Bu sayfa sadece senin hesabınla açılır.';return}
+  $('out').hidden=false;
+  if(!HOCALAR.includes((u.email||'').toLowerCase())){$('in').hidden=true;$('msg').textContent=u.email+' hesabının erişimi yok.';return}
+  $('gate').hidden=true;$('app').hidden=false;
+  un=FS.onSnapshot(FS.collection(db,'sayac'),s=>{G={};s.docs.forEach(d=>G[d.id]=d.data());ciz()},()=>{$('k').innerHTML='<p class="sub">Kayıtlara ulaşılamadı.</p>'});
+});
+</script>
+</body>
+</html>

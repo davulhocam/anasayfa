@@ -414,4 +414,26 @@ d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);
 };
 })();
 </script>
+<!-- Araç kullanım sayacı: kişisel bilgi tutmaz, sadece günlük toplamlar (sayac/GG) -->
+<script>
+(()=>{try{if(localStorage.getItem("dh_sayma")=="1"||navigator.webdriver||window.top!==window||location.protocol!=="https:")return}catch(e){return}
+const K="AIzaSyBlMhYvuM997fHY0TiCeLTVmqsXSPXMV90",P="projects/davulhocam-74114/databases/(default)/documents";
+const gun=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+let q={acilis:1},sn=0,calsn=0,last=Date.now(),esik={},bir={};
+try{if(!localStorage.getItem("dh_ilk")){localStorage.setItem("dh_ilk","1");q.yeni=1}}catch(e){}
+const ekle=(k,v)=>{q[k]=(q[k]||0)+v};
+const flush=ka=>{tick();const a=Math.floor(sn),b=Math.floor(calsn);if(a){ekle("sn",a);sn-=a}if(b){ekle("calsn",b);calsn-=b}
+  const t=Object.entries(q).filter(([,v])=>v>0).map(([k,v])=>({fieldPath:k,increment:{integerValue:String(Math.min(v,1800))}}));q={};if(!t.length)return;
+  try{fetch("https://firestore.googleapis.com/v1/"+P+":commit?key="+K,{method:"POST",keepalive:!!ka,headers:{"Content-Type":"application/json"},body:JSON.stringify({writes:[{transform:{document:P+"/sayac/"+gun(),fieldTransforms:t}}]})}).catch(()=>{})}catch(e){}};
+const pl=document.getElementById("pl");let toplam=0;
+function tick(){const n=Date.now(),d=Math.min((n-last)/1000,5);last=n;if(document.visibilityState!=="visible")return;sn+=d;toplam+=d;
+  if(pl&&pl.classList.contains("on"))calsn+=d;
+  [["s30",30],["d2",120],["d10",600]].forEach(([k,s])=>{if(toplam>=s&&!esik[k]){esik[k]=1;ekle(k,1)}})}
+setInterval(tick,1000);setInterval(()=>flush(),30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(1);else last=Date.now()});
+addEventListener("pagehide",()=>flush(1));
+const once=(id,k)=>{const el=document.getElementById(id);if(el)el.addEventListener("click",()=>{if(!bir[k]){bir[k]=1;ekle(k,1);setTimeout(()=>flush(),1500)}})};
+once("pl","cal");once("pdl","pdf");once("pcp","link");once("pr","yazdir");
+setTimeout(()=>flush(),3000);})();
+</script>
 </body></html>
