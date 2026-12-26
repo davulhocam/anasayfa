@@ -233,7 +233,7 @@ function renderMain(){
 <section class="card"><h3>Ödevler <small>${od.filter(x=>!x.ok).length} açık</small></h3>
 ${itemsHtml(od,'odev')}
 <form class="row" data-f="odev"><select name="k" aria-label="Ödev türü" style="flex:0 1 130px"><option value="">Tür (otomatik)</option><option value="egz">Egzersiz</option><option value="sarki">Şarkı</option><option value="nota">Nota</option><option value="ritim">Ritim</option><option value="video">Video</option></select><input name="t" placeholder="Ödev adı (link yapıştırınca kendisi dolar)"><input name="l" type="url" placeholder="Link yapıştır: YouTube, Spotify, nota…"><button class="btn sm pri" type="submit">Ekle</button></form>
-<div class="row"><button type="button" class="btn sm" data-act="rz" style="border-color:var(--o);color:var(--o)">＋ Ritim yaz</button><label class="btn sm" style="border-color:var(--o);color:var(--o);cursor:pointer">📎 Dosya yükle<input type="file" id="fUp" accept="application/pdf,image/*,audio/*,video/*,.pdf,.mp3,.m4a,.wav,.gp,.gp5,.gpx,.txt,.doc,.docx" style="display:none"></label><span class="note mu" id="upSt">PDF nota, fotoğraf, ses kaydı… (en fazla 15 MB). Ödev adını yukarıya yazarsan o ad kullanılır.</span></div>
+<div class="row"><button type="button" class="btn sm" data-act="rz" style="border-color:var(--o);color:var(--o)">＋ Ritim yaz</button><button type="button" class="btn sm" data-act="rehber"${od.some(x=>!x.ok&&x.l===REHBER)?' disabled style="opacity:.6">✓ Notasyon rehberi ödevde':' style="border-color:var(--o);color:var(--o)">＋ Notasyon rehberi'}</button><label class="btn sm" style="border-color:var(--o);color:var(--o);cursor:pointer">📎 Dosya yükle<input type="file" id="fUp" accept="application/pdf,image/*,audio/*,video/*,.pdf,.mp3,.m4a,.wav,.gp,.gp5,.gpx,.txt,.doc,.docx" style="display:none"></label><span class="note mu" id="upSt">PDF nota, fotoğraf, ses kaydı… (en fazla 15 MB). Ödev adını yukarıya yazarsan o ad kullanılır.</span></div>
 <p class="note mu" style="margin:0">Ya da YouTube, Spotify, Google Drive/PDF nota linki yapıştır. Türü seçmezsen linkten anlarım.</p>
 </section>
 <section class="card"><h3>Eksikler <small>${ek.filter(x=>!x.ok).length} açık</small></h3>
@@ -359,6 +359,7 @@ document.addEventListener('click',async e=>{
   if(a==='back'){sel=null;render();return}
   if(!s)return;
   if(a==='rz'){ritimAc();return}
+  if(a==='rehber'){if(!(s.odev||[]).some(x=>!x.ok&&x.l===REHBER)){(s.odev=s.odev||[]).push({i:uid(),t:'Davul notasyonu rehberini incele',l:REHBER,k:'nota',ok:false});save(sel);render()}return}
   if(a==='rzed'){ritimAc(b.dataset.i);return}
   if(a==='tog'||a==='del'){const k=b.dataset.k,arr=s[k]||[],x=arr.find(y=>y.i===b.dataset.i);if(!x)return;
     if(a==='tog'){x.ok=!x.ok;if(x.ok)x.okd=today();else delete x.okd}else{if(k==='odev'&&x.l)dosyaSil(x.l);if(k==='ders'&&!(await ask('Ders kaydı silinsin mi?',`<p class="mu">${esc(fd(x.d))}: ${esc(x.c)}</p>`,'Sil')))return;s[k]=arr.filter(y=>y!==x)}
@@ -375,7 +376,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
   if(k==='ders'){if(!v('c'))return;(s.ders=s.ders||[]).push({i:uid(),d:v('d')||today(),c:v('c'),n:v('n')})}
   else{if(!v('t')){if(k==='odev'&&v('l')){baslikDoldur(f,true).then(ok=>{if(ok)f.requestSubmit()});}return}const x={i:uid(),t:v('t'),ok:false};const l=v('l');if(l&&/^https:\/\//.test(l))x.l=l;if(k==='odev'){const tk=v('k')||turTahmin(x.l);if(tk)x.k=tk}(s[k]=s[k]||[]).push(x)}
   save(sel);render();const nf=document.querySelector(`form[data-f="${k}"] [name=${k==='ders'?'c':'t'}]`);if(nf)nf.focus()});
-const DOSYA='https://www.davulhocam.com/dosya.html#',PARCA=700000;
+const REHBER='https://www.davulhocam.com/davul-notasyonu.pdf',DOSYA='https://www.davulhocam.com/dosya.html#',PARCA=700000;
 function dosyaSil(l){if(!l.startsWith(DOSYA)||!db)return;const fid=l.slice(DOSYA.length);if(!/^[a-z0-9]{8,32}$/.test(fid))return;
   F.getDoc(F.doc(db,'ogrenciler','f-'+fid)).then(d=>{const n=(d.exists()&&d.data().n)||0;const ps=[F.deleteDoc(F.doc(db,'ogrenciler','f-'+fid))];for(let j=0;j<n;j++)ps.push(F.deleteDoc(F.doc(db,'ogrenciler','f-'+fid+'-'+j)));return Promise.all(ps)}).catch(()=>{})}
 async function kucult(f){if(!/^image\/(jpeg|png|webp|heic)/.test(f.type)||f.size<1.2e6)return f;

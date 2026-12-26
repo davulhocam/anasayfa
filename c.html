@@ -87,6 +87,7 @@ function guess(l){
   return '';
 }
 function btnLabel(k,l){
+  if(/davulhocam\.com\/davul-notasyonu\.pdf/.test(l))return '📄 Rehberi aç';
   if(/davulhocam\.com\/dosya\.html#/.test(l))return k==='nota'?'📄 Notayı aç':k==='sarki'?'♫ Kaydı dinle':k==='video'?'▶ Videoyu izle':'📎 Dosyayı aç';
   if(k==='ritim'||/kendi-ritmini-olustur/.test(l))return '▶ Ritmi aç ve dinle';
   if(/spotify\.com/.test(l))return '♫ Spotify’da dinle';
@@ -142,7 +143,9 @@ ${P.m?`<div class="msg"><b>Hocandan not</b><p>${esc(P.m)}</p></div>`:''}
 <h2>Ödevlerin <small>${od.length?(left?left+' tane kaldı':'Hepsi tamam 🎉'):''}</small></h2>
 ${od.length?`<ul class="list">${od.map(item).join('')}</ul><p class="tip">Çalıştıkça kutucuğa dokunup işaretleyebilirsin. İşaretlerini hocan da görür.</p>`:'<p class="empty">Şu an ödevin yok.</p>'}
 ${ek.length?`<h2>Üzerinde çalışacakların</h2><ul class="list ek">${ek.map(item).join('')}</ul>`:''}
-${gc.length?`<h2>Geçmiş çalışmaların <small>${gc.length} ödev tamamlandı</small></h2><ul class="list gc">${gc.map(gItem).join('')}</ul><p class="tip">Eski ödevlerine buradan dönüp tekrar çalışabilirsin.</p>`:''}`;
+${gc.length?`<h2>Geçmiş çalışmaların <small>${gc.length} ödev tamamlandı</small></h2><ul class="list gc">${gc.map(gItem).join('')}</ul><p class="tip">Eski ödevlerine buradan dönüp tekrar çalışabilirsin.</p>`:''}
+<h2>Her zaman elinin altında</h2>
+<div class="it"><div class="bd"><div class="t">Davul notasyonu rehberi</div><div style="font-size:14px;color:var(--mu)">Notaların yerleri, vuruş işaretleri ve sayma.</div><a class="go" href="https://www.davulhocam.com/davul-notasyonu.pdf" target="_blank" rel="noopener">📄 Rehberi aç</a></div></div>`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const id=b.dataset.id;if(done[id])delete done[id];else done[id]=bugun();saveDone(true);render()});
 document.title=(P.n?P.n+' – ':'')+'Çalışma listem | Davul Hocam';
